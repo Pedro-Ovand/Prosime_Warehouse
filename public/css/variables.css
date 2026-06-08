@@ -1,0 +1,42 @@
+/* ==========================================================================
+   SISTEMA DE DISEÑO PROSIME - MOTOR DE TEMAS Y VARIABLES GLOBALES
+   ========================================================================== */
+
+:root {
+    /* --- MODO CLARO (Para el Dashboard Top Nav) --- */
+    --bg-page: #f8fafc;
+    --bg-nav: rgba(255, 255, 255, 0.85);
+    --bg-card: #ffffff;
+    --text-main: #0f172a;
+    --border-color: rgba(226, 232, 240, 0.8);
+    
+    /* --- VARIABLES CORPORATIVAS Y LEGADO (Mantiene vivo el Login) --- */
+    --bg-principal: #0b0f19;
+    --color-prosime-blue: #2e3192;
+    --color-prosime-yellow: #facc15;
+    --color-prosime-gold: #d97706;
+    
+    --texto-claro: #f8fafc;
+    --texto-secundario: #94a3b8;
+    --texto-mutado: #64748b;
+    --borde-input: #e2e8f0; 
+    
+    --fuente: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    
+    /* --- ESTADOS GLOBALES --- */
+    --color-danger: #ef4444;
+    --color-success: #10b981;
+    --color-warning: #f59e0b;
+    --color-info: #3b82f6;
+}
+
+/* --- MODO OSCURO (Se activa dinámicamente) --- */
+body.dark-theme {
+    --bg-page: #0b0f19;
+    --bg-nav: rgba(11, 15, 25, 0.85);
+    --bg-card: #111827;
+    --text-main: #f8fafc;
+    --border-color: rgba(31, 41, 55, 0.8);
+    --texto-mutado: #94a3b8;
+    --borde-input: #334155;
+}

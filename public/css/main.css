@@ -1,0 +1,542 @@
+/* ==========================================================================
+   PROSIME INDUSTRIAL - MAIN CSS (UNIFICADO)
+   ========================================================================== */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--fuente);
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ==========================================================================
+   1. TOP NAVIGATION BAR (Hito 1)
+   ========================================================================== */
+.top-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    width: 100%;
+    height: 64px;
+    background-color: var(--bg-nav);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.nav-left, .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    font-weight: 700;
+    color: var(--text-main);
+    font-size: 1.1rem;
+}
+
+.brand-icon {
+    width: 32px;
+    height: 32px;
+    background-color: var(--prosime-gold);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.nav-links {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.nav-item {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s ease;
+}
+
+.nav-item:hover {
+    color: var(--text-main);
+    background-color: rgba(100, 116, 139, 0.1);
+}
+
+.nav-item.active {
+    background-color: rgba(100, 116, 139, 0.1);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+}
+
+.theme-toggle {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    padding: 0.5rem;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.theme-toggle:hover {
+    color: var(--prosime-gold);
+    background-color: rgba(100, 116, 139, 0.1);
+}
+
+/* ==========================================================================
+   2. CONTENEDOR PRINCIPAL
+   ========================================================================== */
+.main-content {
+    padding: 2rem max(1.5rem, calc((100% - 1400px) / 2)); /* Centrado automático en pantallas gigantes */
+}
+
+/* ==========================================================================
+   3. COMMAND DECK - DASHBOARD V0 STYLE (Hito 2)
+   ========================================================================== */
+.command-deck-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding-top: 1rem;
+}
+
+@media (min-width: 1024px) {
+    .command-deck-container {
+        grid-template-columns: 3fr 2fr; /* Columna izq más ancha, derecha más angosta */
+    }
+}
+
+/* Utilidades de texto y espaciado */
+.mt-4 { margin-top: 1.5rem; }
+.mb-1 { margin-bottom: 0.25rem; }
+.text-center { text-align: center; }
+.text-danger { color: var(--color-danger); }
+.text-warning { color: var(--color-warning); }
+.text-info { color: var(--color-info); }
+.text-muted { color: var(--text-muted); }
+.font-medium { font-weight: 500; }
+.font-bold { font-weight: 700; }
+.flex-align-center { display: flex; align-items: center; }
+.gap-2 { gap: 0.5rem; }
+
+/* Tarjetas de Métricas (KPIs) */
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+}
+
+.metric-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    transition: all 0.2s ease;
+}
+
+.metric-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.metric-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+/* Tableros de Urgencia */
+.urgency-board {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.board-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+    background-color: rgba(100, 116, 139, 0.03);
+}
+
+.board-header h3 {
+    font-size: 1rem;
+    margin: 0;
+    color: var(--text-main);
+}
+
+.modern-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.modern-table th {
+    padding: 0.75rem 1.25rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modern-table td {
+    padding: 0.8rem 1.25rem;
+    font-size: 0.9rem;
+    color: var(--text-main);
+    border-bottom: 1px solid rgba(100, 116, 139, 0.1);
+}
+
+/* Live Execution Feed (Bitácora) */
+.feed-container {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 120px);
+    overflow: hidden;
+}
+
+.feed-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.feed-header h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--text-main);
+}
+
+.pulse-dot {
+    width: 8px;
+    height: 8px;
+    background-color: var(--color-success);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.feed-count {
+    font-size: 0.75rem;
+    font-family: monospace;
+    color: var(--text-muted);
+}
+
+.feed-list {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.feed-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid rgba(100, 116, 139, 0.1);
+    transition: background-color 0.2s;
+}
+
+.feed-item:hover {
+    background-color: rgba(100, 116, 139, 0.05);
+}
+
+.feed-tags {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.badge-sku {
+    font-family: monospace;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.4rem;
+    background-color: rgba(100, 116, 139, 0.1);
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}
+
+.badge-type {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    border: 1px solid transparent;
+}
+
+/* Colores de V0 para etiquetas */
+.badge-loan { background: rgba(245, 158, 11, 0.15); color: #d97706; border-color: rgba(245, 158, 11, 0.3); }
+.badge-return { background: rgba(59, 130, 246, 0.15); color: #2563eb; border-color: rgba(59, 130, 246, 0.3); }
+.badge-consumable { background: rgba(16, 185, 129, 0.15); color: #059669; border-color: rgba(16, 185, 129, 0.3); }
+
+/* Ajuste oscuro para etiquetas */
+body.dark-theme .badge-loan { color: #fcd34d; }
+body.dark-theme .badge-return { color: #93c5fd; }
+body.dark-theme .badge-consumable { color: #6ee7b7; }
+
+.feed-desc {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin: 0;
+}
+
+.feed-qty {
+    font-family: monospace;
+    color: var(--text-muted);
+    font-weight: normal;
+}
+
+.feed-meta {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.feed-time {
+    font-size: 0.75rem;
+    font-family: monospace;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+/* ==========================================================================
+   COMPONENTES: SEARCHABLE DROPDOWN (Estilo Combo-box)
+   ========================================================================== */
+
+.searchable-dropdown {
+    position: relative;
+    width: 100%;
+}
+
+/* El botón principal que simula ser un <select> */
+.dropdown-header {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: var(--bg-card);
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+}
+
+.dropdown-header:hover {
+    border-color: var(--prosime-blue);
+}
+
+.dropdown-arrow {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    transition: transform 0.2s;
+}
+
+/* La caja flotante que contiene el buscador y la lista */
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    margin-top: 0.4rem;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    z-index: 100;
+    display: none; /* Oculto por defecto */
+    flex-direction: column;
+}
+
+.dropdown-menu.active {
+    display: flex;
+}
+
+/* El input de búsqueda idéntico a tu imagen */
+.dropdown-search-box {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+    background-color: rgba(100, 116, 139, 0.03);
+    border-radius: 8px 8px 0 0;
+}
+
+.dropdown-search-input {
+    width: 100%;
+    padding: 0.6rem;
+    border: 1px solid var(--prosime-blue);
+    border-radius: 4px;
+    font-size: 0.9rem;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    box-shadow: 0 0 0 2px rgba(46, 49, 146, 0.1);
+}
+
+.dropdown-search-input:focus {
+    outline: none;
+}
+
+/* La lista de resultados */
+.dropdown-options {
+    list-style: none;
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 0;
+    margin: 0;
+}
+
+.dropdown-options li {
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-main);
+    font-size: 0.95rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.dropdown-options li:hover {
+    background-color: rgba(46, 49, 146, 0.08);
+    color: var(--prosime-blue);
+}
+
+.dropdown-empty {
+    padding: 1rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-style: italic;
+}
+
+/* Estado de error si intentan guardar sin seleccionar */
+.input-error {
+    border-color: var(--color-danger) !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
+}
+
+/* ==========================================================================
+   COMPONENTES: INVENTARIO ESTILO V0
+   ========================================================================== */
+    .v0-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .v0-tabs {
+        display: flex;
+        background-color: rgba(100, 116, 139, 0.05);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 0.25rem;
+    }
+    
+    .v0-tab {
+        background: transparent;
+        border: none;
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .v0-tab:hover {
+        color: var(--text-main);
+    }
+    
+    .v0-tab.active {
+        background-color: var(--bg-card);
+        color: var(--text-main);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .v0-search {
+        position: relative;
+        width: 100%;
+        max-width: 320px;
+    }
+
+    .v0-search-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+
+    .v0-search-input {
+        width: 100%;
+        padding: 0.6rem 1rem 0.6rem 2.5rem;
+        border: 1px solid var(--border-color);
+        border-radius: 9999px; /* Forma de píldora redondeada */
+        background-color: var(--bg-card);
+        color: var(--text-main);
+        font-size: 0.85rem;
+        transition: all 0.2s;
+    }
+
+    .v0-search-input:focus {
+        outline: none;
+        border-color: var(--prosime-blue);
+        box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.1);
+    }
+
+    .v0-badge-category {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px; /* Forma ovalada */
+        border: 1px solid var(--border-color);
+        background-color: rgba(100, 116, 139, 0.05);
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        font-weight: 500;
+    }

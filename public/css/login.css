@@ -1,0 +1,211 @@
+/* * VISTA: Login Light Theme (Prosime) */
+
+body {
+    font-family: var(--fuente);
+    margin: 0;
+    padding: 0;
+    background-color: #f8fafc; /* Color slate-50 de Tailwind */
+    overflow-x: hidden; 
+}
+
+.split-container {
+    display: flex;
+    min-height: 100vh;
+    width: 100vw;
+}
+
+/* --- LADO IZQUIERDO (IMAGEN) --- */
+.image-side {
+    flex: 1; /* Ocupa el 50% */
+    position: relative;
+    background: url('../assets/Warehouse-login.png') center/cover no-repeat;
+    /* Corte diagonal extraído de tu código React */
+    clip-path: polygon(0 0, 100% 0, 85% 100%, 0% 100%);
+    display: none; /* Se oculta por defecto para móviles */
+}
+
+/* La capa de color sobre la imagen */
+.overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(11, 15, 25, 0.6); /* Oscuro para que el texto blanco se lea */
+}
+
+.brand-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-align: center;
+    padding: 0 3rem;
+}
+
+.brand-text h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    letter-spacing: -0.025em;
+}
+
+.brand-text p {
+    font-size: 1.125rem;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* --- LADO DERECHO (FORMULARIO) --- */
+.form-side {
+    flex: 1; /* Ocupa el 50% */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+    background-color: #f8fafc; /* Blanco perla */
+}
+
+.login-box {
+    width: 100%;
+    max-width: 400px; /* Ancho máximo igual al de tu React (max-w-md) */
+}
+
+.header-form {
+    margin-bottom: 2rem;
+}
+
+.logo-principal {
+    max-width: 200px;
+    margin-bottom: 1.5rem;
+}
+
+.header-form h2 {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: #0f172a; /* slate-900 */
+    margin: 0 0 0.5rem 0;
+}
+
+.subtitle {
+    color: #64748b; /* slate-500 */
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* --- ESTILOS DE LOS INPUTS --- */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #334155; /* slate-700 */
+    margin-bottom: 0.5rem;
+}
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.icon-left {
+    position: absolute;
+    left: 1rem;
+    color: #94a3b8; /* slate-400 */
+}
+
+.form-group input {
+    width: 100%;
+    padding: 0.75rem 1rem 0.75rem 2.75rem; /* Espacio a la izq para el icono */
+    border: 1px solid #e2e8f0; /* slate-200 */
+    border-radius: 0.75rem; /* rounded-xl */
+    background-color: #ffffff;
+    font-size: 1rem;
+    color: #0f172a;
+    transition: all 0.2s ease;
+}
+
+.form-group input::placeholder {
+    color: #94a3b8;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--color-prosime-gold);
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15); /* Efecto de anillo de enfoque dorado */
+}
+
+/* Botón del ojito */
+.btn-toggle-password {
+    position: absolute;
+    right: 0.5rem;
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 0.5rem;
+    transition: color 0.2s;
+}
+
+.btn-toggle-password:hover {
+    color: #475569;
+}
+
+/* --- BOTÓN Y LINKS --- */
+.btn-submit {
+    width: 100%;
+    padding: 0.875rem;
+    background-color: var(--color-prosime-gold); /* El Dorado de Prosime */
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 1rem;
+    border: none;
+    border-radius: 0.75rem;
+    cursor: pointer;
+    box-shadow: 0 4px 6px -1px rgba(217, 119, 6, 0.2);
+    transition: all 0.2s;
+    margin-top: 1rem;
+}
+
+.btn-submit:hover {
+    background-color: var(--color-prosime-yellow); /* Un tono más claro al pasar el mouse */
+    transform: translateY(-1px);
+}
+
+.links {
+    margin-top: 1.5rem;
+    text-align: center;
+}
+
+.links a {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-prosime-gold);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.links a:hover {
+    color: var(--color-prosime-yellow);
+    text-decoration: underline;
+}
+
+.alert-error {
+    background-color: #fef2f2;
+    border: 1px solid #f87171;
+    color: #b91c1c;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.875rem;
+}
+
+/* Responsividad: Mostrar la imagen solo en pantallas grandes */
+@media (min-width: 1024px) {
+    .image-side {
+        display: block; /* lg:block */
+    }
+}

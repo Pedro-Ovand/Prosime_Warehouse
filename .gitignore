@@ -1,0 +1,20 @@
+# Ignorar configuraciones de Editores de Código
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Ignorar logs de error y temporales
+*.log
+.DS_Store
+Thumbs.db
+
+# Ignorar configuraciones de base de datos con contraseñas
+config/database.php
+
+# Si llegas a tener carpetas de dependencias en el futuro
+vendor/
+node_modules/
