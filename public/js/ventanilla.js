@@ -117,9 +117,19 @@ function renderEmployeeItem(item, plainText = false) {
 }
 
 function renderMaterialItem(item, plainText = false) {
-    if (plainText) return `${item.sku} - ${item.description}`;
-    return `<span><span class="badge-sku">${item.sku}</span> ${item.description}</span>
-            <span style="color: var(--color-success); font-weight:bold; font-size: 0.85rem;">Stock: ${item.current_stock}</span>`;
+    // 1. Esto es lo que se queda escrito en la caja blanca cuando ya seleccionas algo
+    if (plainText) return `${item.sku} - ${item.description} (${item.unit_of_measure})`;
+    
+    // 2. Esto es lo que se dibuja en la lista desplegable
+    return `<div style="display: flex; justify-content: space-between; width: 100%;">
+                <span>
+                    <span class="badge-sku">${item.sku}</span> 
+                    ${item.description}
+                </span>
+                <span style="color: var(--color-success); font-weight:bold; font-size: 0.85rem;">
+                    Stock: ${item.current_stock} ${item.unit_of_measure}
+                </span>
+            </div>`;
 }
 
 // --- 3. VALIDACIÓN ESTRICTA AL GUARDAR ---

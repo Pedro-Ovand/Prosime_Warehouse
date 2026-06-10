@@ -91,6 +91,7 @@ function getDateBadge($expected_date) {
                         <th>Herramienta</th>
                         <th>Destino</th>
                         <th>Prestado el</th>
+                        <th>Entrega esperada el</th>
                         <th>Estatus</th>
                         <th style="text-align: right;">Acción (Devolver)</th>
                     </tr>
@@ -105,6 +106,9 @@ function getDateBadge($expected_date) {
                     <?php else: foreach($pendientes as $row): 
                         // Formateo de fechas
                         $fecha_prestamo = date('d M Y, H:i', strtotime($row->transaction_date));
+                        $fecha_devolucion = !empty($row->expected_return_date) 
+                            ? date('d M Y, H:i', strtotime($row->expected_return_date)) 
+                            : '<span class="text-muted" style="font-style: italic;">Sin fecha asignada</span>';
                     ?>
                         <tr>
                             <td>
@@ -118,7 +122,9 @@ function getDateBadge($expected_date) {
                             </td>
                             <td class="text-muted font-medium"><?= htmlspecialchars($row->project_name ?: 'N/A') ?></td>
                             <td class="text-muted" style="font-size: 0.85rem;"><?= $fecha_prestamo ?></td>
+                            <td class="text-muted" style="font-size: 0.85rem;"><?= $fecha_devolucion ?></td>
                             <td><?= getDateBadge($row->expected_return_date) ?></td>
+                            
                             
                             <td style="text-align: right;">
                                 <form action="../actions/despachos/procesar_devolucion.php" method="POST" style="display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem;">

@@ -35,6 +35,7 @@
             <a href="devolver.php" class="nav-item">📥 Devolver</a>
             <a href="entrada.php" class="nav-item">📦 Entrada Stock</a>
             <a href="inventario.php" class="nav-item">📋 Inventario</a>
+            <a href="personal.php" class="nav-item">📋 Personal</a>
         </nav>
     </div>
 
@@ -47,7 +48,14 @@
             <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
         </button>
 
-        <a href="../actions/auth/logout.php" class="nav-item" style="color: var(--color-danger);">Salir</a>
+        <a href="../actions/auth/logout.php" class="btn-logout" style="text-decoration: none; display: flex; align-items: center; gap: 0.5rem; color: #ef4444; font-weight: 500; cursor: pointer;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+        <polyline points="16 17 21 12 16 7"></polyline>
+        <line x1="21" y1="12" x2="9" y2="12"></line>
+    </svg>
+    Salir
+</a>
     </div>
 </header>
 
