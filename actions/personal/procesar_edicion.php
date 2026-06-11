@@ -1,14 +1,12 @@
-<?php 
-if (session_status() === PHP_SESSION_NONE) { session_start(); } // CRÍTICO: Iniciar sesión primero
-require_once '../includes/header.php'; 
-require_once '../config/database.php'; 
+<?php
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
+require_once '../../includes/session_check.php';
+require_once '../../config/database.php';
 
-$empleados = [];
-$usuarios = [];
-$error_db = null;
-
-// Limpiamos el rol desde el servidor para evitar errores de espacios o minúsculas
-$rol_actual = strtoupper(trim($_SESSION['role'] ?? 'ALMACENISTA'));
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $_POST['accion_form'] !== 'EDITAR') {
+    header("Location: ../../views/personal.php");
+    exit();
+}
 
 $tipo_alta = filter_input(INPUT_POST, 'tipo_alta', FILTER_SANITIZE_STRING);
 $id = filter_input(INPUT_POST, 'registro_id', FILTER_VALIDATE_INT);
@@ -19,8 +17,9 @@ try {
     $db = new Database();
     $conn = $db->getConnection();
     
-    // Limpieza a prueba de fallos del rol de la sesión
-    $rol_sesion = strtoupper(trim($_SESSION['role'] ?? ''));
+    // Cazador de roles (A prueba de fallos)
+    $rol_guardado = $_SESSION['role'] ?? $_SESSION['rol'] ?? $_SESSION['user_role'] ?? '';
+    $rol_sesion = strtoupper(trim($rol_guardado));
     
     if ($tipo_alta === 'EMPLEADO') {
         // --- 1. ACTUALIZAR EMPLEADO ---
@@ -42,7 +41,8 @@ try {
         $_SESSION['mensaje_exito'] = "Empleado {$nombre} actualizado correctamente.";
 
     } else if ($tipo_alta === 'USUARIO') {
-        // --- BLINDAJE INFESTABLE DE ROL ---
+        
+        // --- BLINDAJE DE SEGURIDAD ---
         if ($rol_sesion !== 'ADMIN') {
             throw new Exception("Acceso denegado: Se requieren privilegios de Administrador.");
         }
@@ -58,6 +58,7 @@ try {
             throw new Exception("El correo/usuario no puede estar vacío.");
         }
 
+        // Si escribió algo en el campo de contraseña, la actualizamos
         if (!empty($password_plano)) {
             if (strlen($password_plano) < 6) {
                 throw new Exception("La nueva contraseña debe tener al menos 6 caracteres.");
@@ -67,6 +68,7 @@ try {
             $stmt = $conn->prepare($query);
             $stmt->execute([$email, $rol, $is_active, $pass_hash, $id]);
         } else {
+            // Si dejó la contraseña en blanco, actualizamos todo menos la contraseña
             $query = "UPDATE users SET email = ?, role = ?, is_active = ? WHERE id = ?";
             $stmt = $conn->prepare($query);
             $stmt->execute([$email, $rol, $is_active, $id]);
