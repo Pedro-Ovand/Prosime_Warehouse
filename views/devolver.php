@@ -52,7 +52,7 @@ function getDateBadge($expected_date) {
     
     // Si la fecha ya pasó
     if ($expected < $now) {
-        return '<span class="badge-type badge-return" style="background: rgba(239, 68, 68, 0.1); color: #dc2626; border-color: #dc2626;">⚠️ Vencido</span>';
+        return '<span class="badge-type badge-return" style="background: rgba(239, 68, 68, 0.1); color: #dc2626; border-color: #dc2626;">Vencido</span>';
     }
     
     // Si vence hoy
@@ -66,10 +66,22 @@ function getDateBadge($expected_date) {
 ?>
 
 <div class="main-content">
-    <div class="dashboard-header mb-4">
-        <h1>🔄 Retorno de Herramientas</h1>
-        <p class="text-muted">Gestión de activos físicos actualmente en campo.</p>
-    </div>
+    
+    <div class="metric-card" style="margin: 1rem auto;">
+        
+        <div class="text-center" style="margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border-color);">
+            
+            <div style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; background-color: rgba(46, 49, 146, 0.08); color: var(--prosime-blue); border-radius: 16px; margin-bottom: 1rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" x2="12" y1="15" y2="3"/>
+                </svg>
+            </div>
+            
+            <h1 class="apple-display-lg" style="margin-bottom: 0.5rem; font-size: 28px;">Retorno de Herramientas</h1>
+            <p class="text-muted" style="margin: 0; font-size: 15px;">Gestión de activos físicos actualmente en campo.</p>
+        </div>
 
     <?php if(isset($error_db)): ?>
         <div style="background: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
@@ -79,7 +91,17 @@ function getDateBadge($expected_date) {
 
     <div class="urgency-board">
         <div class="board-header flex-align-center" style="justify-content: space-between;">
-            <h3>📋 Herramientas Pendientes de Devolución</h3>
+            <h3 style="display: flex; align-items: center; gap: 0.5rem; margin: 0; color: var(--text-main);">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+        <path d="M12 11h4"/>
+        <path d="M12 16h4"/>
+        <path d="M8 11h.01"/>
+        <path d="M8 16h.01"/>
+    </svg>
+        Herramientas Pendientes de Devolución
+            </h3>
             <span class="badge-sku">Total en campo: <?= count($pendientes) ?></span>
         </div>
         
@@ -93,7 +115,7 @@ function getDateBadge($expected_date) {
                         <th>Prestado el</th>
                         <th>Entrega esperada el</th>
                         <th>Estatus</th>
-                        <th style="text-align: right;">Acción (Devolver)</th>
+                        <th style="text-align: right;">Devolver</th>
                     </tr>
                 </thead>
                 <tbody>

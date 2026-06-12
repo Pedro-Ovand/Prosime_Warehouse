@@ -37,7 +37,7 @@ function determinarAlertaStock($current, $min) {
 <div class="main-content">
     <div class="dashboard-header mb-4">
         <h1>Inventario</h1>
-        <p class="text-muted">Ledger activo de materiales, herramientas y activos fijos</p>
+        
     </div>
 
     <?php if ($error_db): ?>
@@ -54,7 +54,12 @@ function determinarAlertaStock($current, $min) {
         </div>
         
         <div class="v0-search">
-            <span class="v0-search-icon">🔍</span>
+            <span class="v0-search-icon" style="display: flex; align-items: center; justify-content: center;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="m21 21-4.3-4.3"/>
+                </svg>
+            </span>
             <input type="text" id="buscadorInventario" class="v0-search-input" placeholder="Buscar SKU o descripción..." autocomplete="off">
         </div>
     </div>

@@ -128,7 +128,7 @@ function formatTimeAgo($datetime) {
             <div class="feed-header" style="padding: 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
                 <div class="flex-align-center gap-2" style="display: flex; align-items: center; gap: 0.5rem;">
                     <div class="pulse-dot" style="width: 10px; height: 10px; background: #10b981; border-radius: 50%;"></div>
-                    <h2 style="margin: 0; font-size: 1.1rem;">Live Execution Feed</h2>
+                    <h2 style="margin: 0; font-size: 1.1rem;">Últimos Movimientos</h2>
                 </div>
                 <span class="feed-count" style="font-size: 0.85rem; color: var(--text-muted); font-family: monospace;"><?= count($feedLogs) ?> eventos recientes</span>
             </div>

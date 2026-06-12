@@ -1,7 +1,8 @@
 /* ==========================================================================
-   PROSIME INDUSTRIAL - MAIN CSS (UNIFICADO Y PULIDO ESTILO APPLE)
+   PROSIME INDUSTRIAL - MAIN CSS (OPTIMIZADO Y ESTILO APPLE)
    ========================================================================== */
 
+/* --- 1. BASES GLOBALES Y TIPOGRAFÍA --- */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -9,18 +10,15 @@
 }
 
 body {
-    /* LEY APPLE: Tipografía del sistema prioritaria, tamaño 17px y antialiasing */
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", var(--fuente), sans-serif;
     font-size: 17px; 
     line-height: 1.47;
     -webkit-font-smoothing: antialiased;
-    
     background-color: var(--bg-page);
     color: var(--text-main);
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* --- LEY APPLE: Tipografía Display (Tracking Negativo) --- */
 .apple-hero-display {
     font-size: 48px;
     font-weight: 600;
@@ -44,9 +42,31 @@ body {
     color: var(--text-main);
 }
 
-/* ==========================================================================
-   1. TOP NAVIGATION BAR (Hito 1)
-   ========================================================================== */
+/* Utilidades de texto y espaciado */
+.mt-4 { margin-top: 1.5rem; }
+.mb-1 { margin-bottom: 0.25rem; }
+.text-center { text-align: center; }
+.text-danger { color: var(--color-danger); }
+.text-warning { color: var(--color-warning); }
+.text-info { color: var(--color-info); }
+.text-muted { color: var(--text-muted) !important; font-size: 14px; letter-spacing: -0.01em; }
+.font-medium { font-weight: 500; }
+.font-bold { font-weight: 700; }
+.flex-align-center { display: flex; align-items: center; }
+.gap-2 { gap: 0.5rem; }
+
+/* --- 2. LAYOUT PRINCIPAL --- */
+.main-content {
+    padding: 0rem max(1.5rem, calc((100% - 14000px) / 2));
+}
+
+/* --- 3. TOP NAVIGATION BAR (HITO 1) --- */
+.logo_prosime {
+    width: 13%;
+    height: 13%;
+    object-fit: contain;
+}   
+
 .top-navbar {
     position: sticky;
     top: 0;
@@ -90,9 +110,14 @@ body {
     color: white;
 }
 
+/* Navegación Estilo Pill Animado (Glider) */
 .nav-links {
     display: flex;
-    gap: 0.25rem;
+    position: relative;
+    background-color: var(--bg-page);
+    padding: 0.35rem; 
+    border-radius: 99px; 
+    border: 1px solid var(--border-color);
 }
 
 .nav-item {
@@ -100,25 +125,46 @@ body {
     color: var(--text-muted);
     font-size: 0.875rem;
     font-weight: 500;
-    padding: 0.5rem 0.75rem;
-    border-radius: 6px;
+    padding: 0.5rem 1rem; 
+    border-radius: 99px; 
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    transition: all 0.2s ease;
+    transition: color 0.2s ease;
+    position: relative;
+    z-index: 2;
 }
 
-.nav-item:hover {
-    color: var(--text-main);
-    background-color: rgba(100, 116, 139, 0.1);
+/* Sincronización de colores Nav */
+.nav-item.active { color: #ffffff; }
+.nav-links:hover .nav-item.active { color: var(--text-muted); }
+.nav-links .nav-item:hover { color: #ffffff !important; }
+
+/* El Glider Mágico */
+.nav-links::before {
+    content: '';
+    position: absolute;
+    top: 0.35rem; 
+    left: var(--glider-pos, 0.35rem); 
+    width: var(--glider-width, 0px); 
+    height: calc(100% - 0.70rem);
+    background-color: var(--prosime-blue, #2563eb);
+    border-radius: 99px;
+    z-index: 1; 
+    opacity: 0;
+    transition: none; 
 }
 
-.nav-item.active {
-    background-color: rgba(100, 116, 139, 0.1);
-    color: var(--text-main);
-    border: 1px solid var(--border-color);
+.nav-links.is-ready::before {
+    opacity: 1;
+    transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.2s ease;
 }
 
+body.dark-theme .nav-links {
+    background-color: rgba(0, 0, 0, 0.2);
+}
+
+/* Botón Theme Toggle */
 .theme-toggle {
     background: transparent;
     border: 1px solid var(--border-color);
@@ -137,16 +183,113 @@ body {
     background-color: rgba(100, 116, 139, 0.1);
 }
 
-/* ==========================================================================
-   2. CONTENEDOR PRINCIPAL
-   ========================================================================== */
-.main-content {
-    padding: 2rem max(1.5rem, calc((100% - 1400px) / 2));
+/* --- 4. COMPONENTES APPLE (Botones y Switches) --- */
+
+/* Segmented Control (Switch) */
+.apple-segmented-control {
+    display: inline-flex;
+    background-color: rgba(0, 0, 0, 0.06); 
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    transition: background-color 0.3s ease;
 }
 
-/* ==========================================================================
-   3. COMMAND DECK - DASHBOARD V0 STYLE (Hito 2)
-   ========================================================================== */
+body.dark-theme .apple-segmented-control {
+    background-color: rgba(255, 255, 255, 0.05); 
+}
+
+.apple-segment-label {
+    position: relative;
+    cursor: pointer;
+    margin: 0;
+}
+
+.apple-segment-label input[type="radio"] {
+    position: absolute;
+    opacity: 0; 
+}
+
+.apple-segment-text {
+    display: inline-block;
+    padding: 6px 16px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-muted);
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.apple-segment-label input[type="radio"]:checked + .apple-segment-text {
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--border-color);
+}
+
+/* Botones Apple */
+.btn-apple-pill {
+    background-color: var(--prosime-blue, #2563eb); 
+    color: #ffffff !important; 
+    font-size: 17px;
+    font-weight: 500; 
+    padding: 11px 22px;
+    border: none;
+    border-radius: 9999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: transform 0.1s ease, background-color 0.2s ease, filter 0.2s ease;
+}
+
+.btn-apple-pill:hover { filter: brightness(1.1); }
+.btn-apple-pill:active { transform: scale(0.95); }
+
+.btn-apple-secondary {
+    font-size: 17px;
+    font-weight: 400;
+    padding: 11px 22px;
+    border: none;
+    border-radius: 9999px; 
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: transform 0.1s ease, background-color 0.2s ease;
+    background-color: #e5e5ea; 
+    color: #1d1d1f !important; 
+}
+
+body.dark-theme .btn-apple-secondary {
+    background-color: #3a3a3c; 
+    color: #ffffff !important; 
+}
+
+.btn-apple-secondary:active { transform: scale(0.95); }
+
+.btn-apple-utility {
+    background-color: rgba(0, 0, 0, 0.04); 
+    color: var(--text-main);
+    font-size: 14px;
+    padding: 8px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: transform 0.1s ease, background-color 0.2s ease;
+}
+
+body.dark-theme .btn-apple-utility { background-color: rgba(255, 255, 255, 0.05); }
+.btn-apple-utility:active { transform: scale(0.95); }
+
+/* --- 5. COMPONENTES GENERALES Y TABLAS --- */
 .command-deck-container {
     display: grid;
     grid-template-columns: 1fr;
@@ -155,29 +298,9 @@ body {
 }
 
 @media (min-width: 1024px) {
-    .command-deck-container {
-        grid-template-columns: 3fr 2fr;
-    }
+    .command-deck-container { grid-template-columns: 3fr 2fr; }
 }
 
-/* Utilidades de texto y espaciado */
-.mt-4 { margin-top: 1.5rem; }
-.mb-1 { margin-bottom: 0.25rem; }
-.text-center { text-align: center; }
-.text-danger { color: var(--color-danger); }
-.text-warning { color: var(--color-warning); }
-.text-info { color: var(--color-info); }
-.text-muted { 
-    color: var(--text-muted) !important; 
-    font-size: 14px;
-    letter-spacing: -0.01em;
-}
-.font-medium { font-weight: 500; }
-.font-bold { font-weight: 700; }
-.flex-align-center { display: flex; align-items: center; }
-.gap-2 { gap: 0.5rem; }
-
-/* Tarjetas de Métricas (KPIs) */
 .metric-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -187,11 +310,11 @@ body {
 .metric-card {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
-    border-radius: 18px; /* LEY APPLE: Redondeo suave a 18px */
+    border-radius: 18px; 
     padding: 1.5rem;
     display: flex;
     flex-direction: column;
-    box-shadow: none !important; /* LEY APPLE: Cero sombras */
+    box-shadow: none !important; 
     transition: all 0.2s ease;
 }
 
@@ -209,7 +332,6 @@ body {
     color: var(--text-main);
 }
 
-/* Tableros de Urgencia */
 .urgency-board {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
@@ -238,7 +360,7 @@ body {
 
 .modern-table th {
     padding: 0.75rem 1.25rem;
-    font-size: 0.8rem;
+    font-size: 1rem;
     color: var(--text-muted);
     border-bottom: 1px solid var(--border-color);
 }
@@ -250,7 +372,7 @@ body {
     border-bottom: 1px solid rgba(100, 116, 139, 0.1);
 }
 
-/* Live Execution Feed (Bitácora) */
+/* Live Execution Feed */
 .feed-container {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
@@ -270,12 +392,7 @@ body {
     border-bottom: 1px solid var(--border-color);
 }
 
-.feed-header h2 {
-    font-size: 1rem;
-    font-weight: 700;
-    margin: 0;
-    color: var(--text-main);
-}
+.feed-header h2 { font-size: 1rem; font-weight: 700; margin: 0; color: var(--text-main); }
 
 .pulse-dot {
     width: 8px;
@@ -291,17 +408,8 @@ body {
     100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
 }
 
-.feed-count {
-    font-size: 0.75rem;
-    font-family: monospace;
-    color: var(--text-muted);
-}
-
-.feed-list {
-    flex: 1;
-    overflow-y: auto;
-}
-
+.feed-count { font-size: 0.75rem; font-family: monospace; color: var(--text-muted); }
+.feed-list { flex: 1; overflow-y: auto; }
 .feed-item {
     display: flex;
     justify-content: space-between;
@@ -311,16 +419,10 @@ body {
     transition: background-color 0.2s;
 }
 
-.feed-item:hover {
-    background-color: rgba(100, 116, 139, 0.05);
-}
+.feed-item:hover { background-color: rgba(100, 116, 139, 0.05); }
+.feed-tags { display: flex; gap: 0.5rem; align-items: center; }
 
-.feed-tags {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-}
-
+/* Etiquetas Badges */
 .badge-sku {
     font-family: monospace;
     font-size: 0.7rem;
@@ -339,7 +441,6 @@ body {
     border: 1px solid transparent;
 }
 
-/* Colores de V0 para etiquetas */
 .badge-loan { background: rgba(245, 158, 11, 0.15); color: #d97706; border-color: rgba(245, 158, 11, 0.3); }
 .badge-return { background: rgba(59, 130, 246, 0.15); color: #2563eb; border-color: rgba(59, 130, 246, 0.3); }
 .badge-consumable { background: rgba(16, 185, 129, 0.15); color: #059669; border-color: rgba(16, 185, 129, 0.3); }
@@ -348,40 +449,13 @@ body.dark-theme .badge-loan { color: #fcd34d; }
 body.dark-theme .badge-return { color: #93c5fd; }
 body.dark-theme .badge-consumable { color: #6ee7b7; }
 
-.feed-desc {
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--text-main);
-    margin: 0;
-}
+.feed-desc { font-size: 0.9rem; font-weight: 600; color: var(--text-main); margin: 0; }
+.feed-qty { font-family: monospace; color: var(--text-muted); font-weight: normal; }
+.feed-meta { font-size: 0.75rem; color: var(--text-muted); margin: 0; }
+.feed-time { font-size: 0.75rem; font-family: monospace; color: var(--text-muted); white-space: nowrap; }
 
-.feed-qty {
-    font-family: monospace;
-    color: var(--text-muted);
-    font-weight: normal;
-}
-
-.feed-meta {
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    margin: 0;
-}
-
-.feed-time {
-    font-size: 0.75rem;
-    font-family: monospace;
-    color: var(--text-muted);
-    white-space: nowrap;
-}
-
-/* ==========================================================================
-   COMPONENTES: SEARCHABLE DROPDOWN (Estilo Combo-box)
-   ========================================================================== */
-.searchable-dropdown {
-    position: relative;
-    width: 100%;
-}
-
+/* --- 6. DROPDOWNS Y FORMULARIOS MODERNOS --- */
+.searchable-dropdown { position: relative; width: 100%; }
 .dropdown-header {
     width: 100%;
     padding: 0.75rem 1rem;
@@ -397,15 +471,8 @@ body.dark-theme .badge-consumable { color: #6ee7b7; }
     user-select: none;
 }
 
-.dropdown-header:hover {
-    border-color: var(--prosime-blue);
-}
-
-.dropdown-arrow {
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    transition: transform 0.2s;
-}
+.dropdown-header:hover { border-color: var(--prosime-blue); }
+.dropdown-arrow { font-size: 0.8rem; color: var(--text-muted); transition: transform 0.2s; }
 
 .dropdown-menu {
     position: absolute;
@@ -416,15 +483,13 @@ body.dark-theme .badge-consumable { color: #6ee7b7; }
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    box-shadow: none; /* LEY APPLE */
+    box-shadow: none; 
     z-index: 100;
     display: none;
     flex-direction: column;
 }
 
-.dropdown-menu.active {
-    display: flex;
-}
+.dropdown-menu.active { display: flex; }
 
 .dropdown-search-box {
     padding: 0.75rem;
@@ -444,9 +509,7 @@ body.dark-theme .badge-consumable { color: #6ee7b7; }
     box-shadow: 0 0 0 2px rgba(46, 49, 146, 0.1);
 }
 
-.dropdown-search-input:focus {
-    outline: none;
-}
+.dropdown-search-input:focus { outline: none; }
 
 .dropdown-options {
     list-style: none;
@@ -472,106 +535,13 @@ body.dark-theme .badge-consumable { color: #6ee7b7; }
     color: var(--prosime-blue);
 }
 
-.dropdown-empty {
-    padding: 1rem;
-    text-align: center;
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    font-style: italic;
-}
+.dropdown-empty { padding: 1rem; text-align: center; color: var(--text-muted); font-size: 0.9rem; font-style: italic; }
 
 .input-error {
     border-color: var(--color-danger) !important;
     box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
 }
 
-/* ==========================================================================
-   COMPONENTES: INVENTARIO ESTILO V0
-   ========================================================================== */
-.v0-controls {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1rem;
-}
-
-.v0-tabs {
-    display: flex;
-    background-color: rgba(100, 116, 139, 0.05);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 0.25rem;
-}
-
-.v0-tab {
-    background: transparent;
-    border: none;
-    padding: 0.5rem 1rem;
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: var(--text-muted);
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.v0-tab:hover {
-    color: var(--text-main);
-}
-
-.v0-tab.active {
-    background-color: var(--bg-card);
-    color: var(--text-main);
-    box-shadow: none; /* LEY APPLE */
-}
-
-.v0-search {
-    position: relative;
-    width: 100%;
-    max-width: 320px;
-}
-
-.v0-search-icon {
-    position: absolute;
-    left: 1rem;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--text-muted);
-    font-size: 0.9rem;
-}
-
-.v0-search-input {
-    width: 100%;
-    padding: 0.6rem 1rem 0.6rem 2.5rem;
-    border: 1px solid var(--border-color);
-    border-radius: 9999px; 
-    background-color: var(--bg-card);
-    color: var(--text-main);
-    font-size: 0.85rem;
-    transition: all 0.2s;
-}
-
-.v0-search-input:focus {
-    outline: none;
-    border-color: var(--prosime-blue);
-    box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.1);
-}
-
-.v0-badge-category {
-    display: inline-block;
-    padding: 0.25rem 0.75rem;
-    border-radius: 9999px;
-    border: 1px solid var(--border-color);
-    background-color: rgba(100, 116, 139, 0.05);
-    color: var(--text-muted);
-    font-size: 0.75rem;
-    font-weight: 500;
-}
-
-/* ==========================================================================
-   COMPONENTES MODERNOS (Inputs, Selects, Checkboxes y Botones de Acción)
-   ========================================================================== */
 .modern-input {
     width: 100%;
     padding: 0.6rem 1rem;
@@ -616,12 +586,8 @@ select.modern-input {
     cursor: pointer;
 }
 
-.action-btns {
-    display: flex;
-    gap: 0.5rem;
-    justify-content: flex-end;
-}
-
+/* Botones de acción pequeña de tablas */
+.action-btns { display: flex; gap: 0.5rem; justify-content: flex-end; }
 .btn-icon {
     background: transparent;
     border-radius: 6px;
@@ -632,7 +598,6 @@ select.modern-input {
     justify-content: center;
     transition: all 0.2s;
 }
-
 .btn-edit { border: 1px solid #3b82f6; color: #3b82f6; }
 .btn-edit:hover { background: rgba(59, 130, 246, 0.1); }
 
@@ -648,42 +613,14 @@ select.modern-input {
     color: var(--text-muted) !important;
 }
 
-/* --- LEY APPLE: BOTONES (Píldora Principal y Utilidad) --- */
-.btn-apple-pill {
-    background-color: var(--prosime-blue);
-    color: #ffffff;
-    font-size: 17px;
-    font-weight: 400;
-    padding: 11px 22px;
-    border: none;
-    border-radius: 9999px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    transition: transform 0.1s ease, background-color 0.2s ease;
-}
-
-.btn-apple-pill:active {
-    transform: scale(0.95);
-}
-
-.btn-apple-utility {
-    background-color: rgba(255, 255, 255, 0.05);
-    color: var(--text-main);
-    font-size: 14px;
-    padding: 8px 16px;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    transition: transform 0.1s ease, background-color 0.2s ease;
-}
-
-.btn-apple-utility:active {
-    transform: scale(0.95);
-}
+/* --- 7. INVENTARIO ANTIGUO V0 (Mantener por si se usa en inventario.php) --- */
+.v0-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.v0-tabs { display: flex; background-color: rgba(100, 116, 139, 0.05); border: 1px solid var(--border-color); border-radius: 12px; padding: 0.25rem; }
+.v0-tab { background: transparent; border: none; padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 500; color: var(--text-muted); border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+.v0-tab:hover { color: var(--text-main); }
+.v0-tab.active { background-color: var(--bg-card); color: var(--text-main); box-shadow: none; }
+.v0-search { position: relative; width: 100%; max-width: 320px; }
+.v0-search-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.9rem; }
+.v0-search-input { width: 100%; padding: 0.6rem 1rem 0.6rem 2.5rem; border: 1px solid var(--border-color); border-radius: 9999px; background-color: var(--bg-card); color: var(--text-main); font-size: 0.85rem; transition: all 0.2s; }
+.v0-search-input:focus { outline: none; border-color: var(--prosime-blue); box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.1); }
+.v0-badge-category { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; border: 1px solid var(--border-color); background-color: rgba(100, 116, 139, 0.05); color: var(--text-muted); font-size: 0.75rem; font-weight: 500; }

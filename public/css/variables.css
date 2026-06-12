@@ -4,11 +4,11 @@
 
 :root {
     /* --- MODO CLARO (Para el Dashboard Top Nav) --- */
-    --bg-page: #f8fafc;
+    --bg-page: #E8E8ED;
     --bg-nav: rgba(255, 255, 255, 0.85);
     --bg-card: #ffffff;
     --text-main: #0f172a;
-    --border-color: rgba(226, 232, 240, 0.8);
+    --border-color: rgba(0, 0, 0, 0.08);
     
     /* --- VARIABLES CORPORATIVAS Y LEGADO (Mantiene vivo el Login) --- */
     --bg-principal: #0b0f19;
