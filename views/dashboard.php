@@ -133,7 +133,7 @@ function formatTimeAgo($datetime) {
                 <span class="feed-count" style="font-size: 0.85rem; color: var(--text-muted); font-family: monospace;"><?= count($feedLogs) ?> eventos recientes</span>
             </div>
             
-            <div class="feed-list" style="padding: 1rem; max-height: 452px; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none;">
+            <div class="feed-list" style="padding: 1rem; max-height: 517px; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none;">
                 <?php if(empty($feedLogs)): ?>
                     <div class="p-4 text-muted text-center" style="padding: 2rem; text-align: center;">No hay actividad registrada.</div>
                 <?php else: foreach($feedLogs as $log): 

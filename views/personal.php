@@ -29,28 +29,53 @@ try {
     
     <input type="hidden" id="current_user_role" value="<?= htmlspecialchars($rol_actual) ?>">
 
-    <div class="dashboard-header mb-4">
-        <h1>👥 Gestión de Personal</h1>
-        <p class="text-muted">Alta, modificación y control de estatus de los trabajadores.</p>
-    </div>
-
     <?php if($error_db): ?>
         <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #ef4444; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
-            ⚠️ <?= $error_db ?>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 0.5rem;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <?= $error_db ?>
         </div>
     <?php endif; ?>
 
     <div class="command-deck-container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start;">
         
         <div class="left-panel">
-            <div class="v0-controls mb-4">
-                <div class="v0-tabs">
-                    <button class="v0-tab active" id="tab_empleado" onclick="switchTab('EMPLEADO')">👷‍♂️ Empleado</button>
-                    <button class="v0-tab <?= $rol_actual !== 'ADMIN' ? 'btn-locked' : '' ?>" id="tab_usuario" onclick="switchTab('USUARIO')">🔐 Usuario</button>
-                </div>
-            </div>
-
+            
             <div class="metric-card">
+                
+                <div class="text-center" style="margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border-color);">
+                    
+                    <div style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; background-color: rgba(46, 49, 146, 0.08); color: var(--prosime-blue); border-radius: 16px; margin-bottom: 1rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </div>
+                    
+                    <h1 class="apple-display-lg" style="margin-bottom: 0.5rem; font-size: 28px;">Gestión de Personal</h1>
+                    <p class="text-muted" style="margin: 0; font-size: 15px;">Alta, modificación y control de estatus de los trabajadores.</p>
+                </div>
+
+                <div style="padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); margin-bottom: 1.5rem; display: flex; justify-content: center;">
+                    <div class="apple-segmented-control">
+                        <label class="apple-segment-label">
+                            <input type="radio" name="tabs_personal" id="tab_empleado_radio" value="EMPLEADO" checked onchange="switchTab('EMPLEADO')">
+                            <span class="apple-segment-text" style="display: flex; align-items: center; gap: 0.5rem;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18v-2a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v2"/><circle cx="12" cy="7" r="4"/><path d="M8 7v-2a4 4 0 0 1 8 0v2"/></svg>
+                                Empleado
+                            </span>
+                        </label>
+                        <label class="apple-segment-label" <?= $rol_actual !== 'ADMIN' ? 'onclick="event.preventDefault(); switchTab(\'USUARIO\');"' : '' ?>>
+                            <input type="radio" name="tabs_personal" id="tab_usuario_radio" value="USUARIO" onchange="switchTab('USUARIO')" <?= $rol_actual !== 'ADMIN' ? 'disabled' : '' ?>>
+                            <span class="apple-segment-text" style="display: flex; align-items: center; gap: 0.5rem; <?= $rol_actual !== 'ADMIN' ? 'opacity: 0.5;' : '' ?>">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                Usuario
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
                 <form action="../actions/personal/procesar_alta.php" method="POST" id="formPersonal">
                     <input type="hidden" name="tipo_alta" id="tipo_alta" value="EMPLEADO">
                     <input type="hidden" name="accion_form" id="accion_form" value="NUEVO">
@@ -65,27 +90,27 @@ try {
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-4">
                             <div>
                                 <label for="first_name" class="font-medium">Nombre(s):</label>
-                                <input type="text" name="first_name" id="first_name" class="form-control modern-input" required>
+                                <input type="text" name="first_name" id="first_name" class="modern-input" required>
                             </div>
                             <div>
                                 <label for="paternal_last_name" class="font-medium">A. Paterno:</label>
-                                <input type="text" name="paternal_last_name" id="paternal_last_name" class="form-control modern-input" required>
+                                <input type="text" name="paternal_last_name" id="paternal_last_name" class="modern-input" required>
                             </div>
                             <div>
                                 <label for="maternal_last_name" class="font-medium">A. Materno:</label>
-                                <input type="text" name="maternal_last_name" id="maternal_last_name" class="form-control modern-input" required>
+                                <input type="text" name="maternal_last_name" id="maternal_last_name" class="modern-input">
                             </div>
                         </div>
 
                         <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;" class="mb-4">
                             <div class="form-group">
                                 <label for="position" class="font-medium">Puesto / Cuadrilla:</label>
-                                <input type="text" name="position" id="position" class="form-control modern-input" placeholder="Ej. Soldador / Mantenimiento">
+                                <input type="text" name="position" id="position" class="modern-input" placeholder="Ej. Soldador / Mantenimiento">
                             </div>
                             
                             <div class="form-group div_estatus" style="display: none;">
                                 <label for="status_emp" class="font-medium">Estatus:</label>
-                                <select name="status_emp" id="status_emp" class="form-control modern-input">
+                                <select name="status_emp" id="status_emp" class="modern-input">
                                     <option value="ACTIVO">Activo</option>
                                     <option value="INACTIVO">Inactivo (Baja)</option>
                                 </select>
@@ -95,25 +120,25 @@ try {
 
                     <div id="seccion_usuario" style="display: none;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                            <h3 id="titulo_form_usuario" style="color: #10b981; margin: 0;">Credenciales de Acceso</h3>
+                            <h3 id="titulo_form_usuario" style="color: var(--color-success); margin: 0;">Credenciales de Acceso</h3>
                             <button type="button" class="btn_cancelar_edicion" onclick="cancelarEdicion()" style="display: none; background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.85rem; text-decoration: underline;">Cancelar Edición</button>
                         </div>
 
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-4">
                             <div>
                                 <label for="username" class="font-medium">Usuario (Email):</label>
-                                <input type="email" name="username" id="username" class="form-control modern-input">
+                                <input type="email" name="username" id="username" class="modern-input">
                             </div>
                             <div>
                                 <label for="password" class="font-medium" id="lbl_password">Contraseña Temporal:</label>
-                                <input type="password" name="password" id="password" class="form-control modern-input" placeholder="Llenar solo si desea cambiarla">
+                                <input type="password" name="password" id="password" class="modern-input" placeholder="Llenar solo si desea cambiarla">
                             </div>
                         </div>
                         
                         <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;" class="mb-4">
                             <div class="form-group">
                                 <label for="role" class="font-medium">Nivel de Acceso (Rol):</label>
-                                <select name="role" id="role" class="form-control modern-input">
+                                <select name="role" id="role" class="modern-input">
                                     <option value="ALMACENISTA">Almacenista (Operación)</option>
                                     <option value="ADMIN">Administrador (Total)</option>
                                 </select>
@@ -121,7 +146,7 @@ try {
 
                             <div class="form-group div_estatus" style="display: none;">
                                 <label for="status_usu" class="font-medium">Estatus:</label>
-                                <select name="status_usu" id="status_usu" class="form-control modern-input">
+                                <select name="status_usu" id="status_usu" class="modern-input">
                                     <option value="ACTIVO">Con Acceso</option>
                                     <option value="INACTIVO">Sin Acceso (Bloqueado)</option>
                                 </select>
@@ -129,8 +154,11 @@ try {
                         </div>
                     </div>
 
-                    <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1rem;">
-                        <button type="submit" class="btn-action btn-primary" id="btn_submit">Registrar Empleado</button>
+                    <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
+                        <button type="submit" class="btn-apple-pill" id="btn_submit">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                            Registrar Empleado
+                        </button>
                     </div>
                 </form>
             </div>
@@ -139,17 +167,30 @@ try {
         <div class="right-panel">
             <div class="metric-card" style="height: 100%;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                    <h3 style="margin: 0;">📇 Directorio Activo</h3>
-                    <div class="v0-tabs" style="padding: 0.15rem;">
-                        <button class="v0-tab active" id="tab_dir_emp" onclick="switchDirectory('EMP')" style="padding: 0.3rem 0.8rem;">Empleados</button>
-                        <button class="v0-tab <?= $rol_actual !== 'ADMIN' ? 'btn-locked' : '' ?>" id="tab_dir_usu" onclick="switchDirectory('USU')" style="padding: 0.3rem 0.8rem;">Usuarios</button>
+                    
+                    <h3 style="margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                        Directorio Activo
+                    </h3>
+                    
+                    <div class="apple-segmented-control" style="transform: scale(0.85); transform-origin: right center;">
+                        <label class="apple-segment-label">
+                            <input type="radio" name="dir_tabs" id="tab_dir_emp" value="EMP" checked onchange="switchDirectory('EMP')">
+                            <span class="apple-segment-text">Empleados</span>
+                        </label>
+                        <label class="apple-segment-label">
+                            <input type="radio" name="dir_tabs" id="tab_dir_usu" value="USU" onchange="switchDirectory('USU')">
+                            <span class="apple-segment-text">Usuarios</span>
+                        </label>
                     </div>
                 </div>
 
                 <div style="margin-bottom: 1rem;">
                     <div class="v0-search mb-2" style="max-width: 100%;">
-                        <span class="v0-search-icon">🔍</span>
-                        <input type="text" id="buscadorDirectorio" class="v0-search-input modern-input" style="border-radius: 999px; padding-left: 2.5rem;" placeholder="Buscar por nombre, puesto o rol..." onkeyup="filtrarDirectorio()">
+                        <span class="v0-search-icon" style="display: flex; align-items: center; justify-content: center;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        </span>
+                        <input type="text" id="buscadorDirectorio" class="modern-input" style="border-radius: 999px; padding-left: 2.5rem;" placeholder="Buscar por nombre, puesto o rol..." onkeyup="filtrarDirectorio()">
                     </div>
                     
                     <div class="custom-checkbox-wrapper">
@@ -160,7 +201,7 @@ try {
                     </div>
                 </div>
 
-                <div id="vista_dir_emp" style="max-height: 400px; overflow-y: auto;">
+                <div id="vista_dir_emp" class="apple-scrollbar" style="max-height: 500px; overflow-y: auto;">
                     <table class="modern-table" style="width: 100%;">
                         <tbody>
                             <?php if(empty($empleados)): ?>
@@ -192,7 +233,7 @@ try {
                     </table>
                 </div>
 
-                <div id="vista_dir_usu" style="display: none; max-height: 400px; overflow-y: auto;">
+                <div id="vista_dir_usu" class="apple-scrollbar" style="display: none; max-height: 500px; overflow-y: auto;">
                     <table class="modern-table" style="width: 100%;">
                         <tbody>
                             <?php if(empty($usuarios)): ?>
@@ -244,21 +285,63 @@ try {
             Para poder acceder a este apartado, necesitas tener privilegios de <strong>Administrador</strong>.
         </p>
         
-        <button onclick="cerrarModalAcceso()" class="btn-action btn-primary" style="width: 100%; justify-content: center; padding: 0.75rem;">
+        <button onclick="cerrarModalAcceso()" class="btn-apple-pill" style="width: 100%; justify-content: center; padding: 0.75rem;">
             Entendido
         </button>
     </div>
 </div>
 
 <style>
-    /* Animación de entrada para el modal */
     @keyframes modalFadeIn {
         from { opacity: 0; transform: translateY(-20px) scale(0.95); }
         to { opacity: 1; transform: translateY(0) scale(1); }
     }
 </style>
 
-
 <script src="../public/js/personal.js?v=<?php echo time(); ?>"></script>
+
+<script>
+    function switchTab(tipo) {
+        const secEmpleado = document.getElementById('seccion_empleado');
+        const secUsuario = document.getElementById('seccion_usuario');
+        const hiddenTipo = document.getElementById('tipo_alta');
+        const btnSubmit = document.getElementById('btn_submit');
+
+        hiddenTipo.value = tipo;
+
+        if (tipo === 'EMPLEADO') {
+            secEmpleado.style.display = 'block';
+            secUsuario.style.display = 'none';
+
+            btnSubmit.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Registrar Empleado`;
+            btnSubmit.style.backgroundColor = 'var(--prosime-blue)';
+            
+            document.getElementById('first_name').required = true;
+            document.getElementById('paternal_last_name').required = true;
+            document.getElementById('username').required = false;
+            document.getElementById('password').required = false;
+
+        } else if (tipo === 'USUARIO') {
+            secEmpleado.style.display = 'none';
+            secUsuario.style.display = 'block';
+
+            btnSubmit.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Crear Usuario de Sistema`;
+            btnSubmit.style.backgroundColor = 'var(--color-success)';
+
+            document.getElementById('first_name').required = false;
+            document.getElementById('paternal_last_name').required = false;
+            document.getElementById('username').required = true;
+            
+            if(document.getElementById('accion_form').value === 'NUEVO') {
+                document.getElementById('password').required = true;
+            }
+        }
+    }
+
+    function switchDirectory(tipo) {
+        document.getElementById('vista_dir_emp').style.display = (tipo === 'EMP') ? 'block' : 'none';
+        document.getElementById('vista_dir_usu').style.display = (tipo === 'USU') ? 'block' : 'none';
+    }
+</script>
 
 <?php include_once '../includes/footer.php'; ?>
