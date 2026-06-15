@@ -3,34 +3,10 @@ require_once '../includes/header.php';
 require_once '../config/database.php';
 
 // ==========================================================================
-// 1. BACKEND: Extracción dinámica de Catálogos (Evitar Hardcodeo)
+// 1. CONFIGURACIÓN: Catálogos Estáticos de Control (Garantiza operación con DB vacía)
 // ==========================================================================
-$tipos = [];
-$unidades = [];
-
-try {
-    $dbConfig = new Database();
-    $conn = $dbConfig->getConnection();
-    
-    // Extraemos todos los tipos únicos que ya existen en el inventario
-    $stmtTipos = $conn->query("SELECT DISTINCT type FROM items WHERE type IS NOT NULL AND type != '' ORDER BY type ASC");
-    $tipos = $stmtTipos->fetchAll(PDO::FETCH_COLUMN);
-    
-    // Extraemos todas las unidades de medida únicas
-    $stmtUnidades = $conn->query("SELECT DISTINCT unit_of_measure FROM items WHERE unit_of_measure IS NOT NULL AND unit_of_measure != '' ORDER BY unit_of_measure ASC");
-    $unidades = $stmtUnidades->fetchAll(PDO::FETCH_COLUMN);
-    
-} catch (PDOException $e) {
-    error_log("Error cargando catálogos en entrada: " . $e->getMessage());
-}
-
-// Fallback (Salvavidas) por si la base de datos está completamente vacía
-if (empty($tipos)) {
-    $tipos = ['INVENTARIO GENERAL', 'CONSUMIBLE GENERAL', 'CONSUMIBLE PROYECTO'];
-}
-if (empty($unidades)) {
-    $unidades = ['PZA', 'KG', 'LTS', 'MTS', 'TRAMO', 'CAJA', 'PAR'];
-}
+$tipos = ['INVENTARIO GENERAL', 'CONSUMIBLE GENERAL'];
+$unidades = ['PZA', 'KG', 'LTS', 'MTS', 'TRAMO', 'CAJA', 'PAR'];
 ?>
 
 <div class="main-content">

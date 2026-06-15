@@ -114,7 +114,7 @@ function prepararEdicionEmpleado(id, nombre, paterno, materno, puesto, status) {
     document.getElementById('status_emp').value = status;
     
     const titulo = document.getElementById('titulo_form_empleado');
-    titulo.textContent = '✏️ Editando: ' + nombre;
+    titulo.textContent = 'Editando: ' + nombre;
     titulo.style.color = '#d97706'; 
     
     const btnSubmit = document.getElementById('btn_submit');
@@ -143,7 +143,7 @@ function prepararEdicionUsuario(id, username, role, status) {
     document.getElementById('status_usu').value = status;
     
     const titulo = document.getElementById('titulo_form_usuario');
-    titulo.textContent = '✏️ Editando: @' + username;
+    titulo.textContent = 'Editando: @' + username;
     titulo.style.color = '#d97706'; 
     
     const btnSubmit = document.getElementById('btn_submit');

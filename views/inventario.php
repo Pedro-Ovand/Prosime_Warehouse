@@ -42,7 +42,7 @@ function determinarAlertaStock($current, $min) {
 
     <?php if ($error_db): ?>
         <div style="background: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; font-weight: 500;">
-            ⚠️ <?= htmlspecialchars($error_db, ENT_QUOTES, 'UTF-8') ?>
+            <?= htmlspecialchars($error_db, ENT_QUOTES, 'UTF-8') ?>
         </div>
     <?php endif; ?>
 
@@ -82,7 +82,7 @@ function determinarAlertaStock($current, $min) {
                     <?php if (empty($inventario)): ?>
                         <tr>
                             <td colspan="7" class="text-center text-muted" style="padding: 3rem; font-style: italic;">
-                                📦 El catálogo maestro de almacén se encuentra vacío en este momento.
+                                El catálogo maestro de almacén se encuentra vacío en este momento.
                             </td>
                         </tr>
                     <?php else: foreach ($inventario as $item): 

@@ -85,7 +85,7 @@ try {
         ? "Nuevo material registrado e ingresado al inventario." 
         : "Stock actualizado correctamente.";
         
-    header("Location: ../../views/dashboard.php");
+    header("Location: ../../views/entrada.php");
     exit();
 
 } catch (PDOException $e) {

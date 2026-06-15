@@ -1,8 +1,22 @@
 <?php 
+if (session_status() === PHP_SESSION_NONE) { 
+    session_start(); 
+}
+
 require_once 'session_check.php'; 
 
-// AGREGAMOS ESTO: Leemos el nombre del archivo actual (ej. 'ventanilla.php')
+// Leemos el nombre del archivo actual (ej. 'ventanilla.php')
 $current_page = basename($_SERVER['PHP_SELF']); 
+
+// Extraemos el nombre estandarizado y el rol de forma segura
+$nombre_usuario = isset($_SESSION['user_nombre']) && !empty($_SESSION['user_nombre']) 
+                ? htmlspecialchars($_SESSION['user_nombre']) 
+                : 'Usuario Desconocido';
+
+// Formatear el rol para que se vea estético
+$rol_raw = strtoupper(trim($_SESSION['role'] ?? ''));
+$rol_formateado = ($rol_raw === 'ADMIN') ? 'Administrador' : (($rol_raw === 'ALMACENISTA') ? 'Almacenista' : 'Sin Rol Asignado');
+$rol_color = ($rol_raw === 'ADMIN') ? 'var(--color-danger, #ef4444)' : 'var(--text-muted)';
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -24,7 +38,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
 <header class="top-navbar">
     <div class="nav-left">
-            <img src="../public/assets/logo_prosime.png" alt="Prosime Logo" class="logo_prosime">
+        <img src="../public/assets/logo_prosime.png" alt="Prosime Logo" class="logo_prosime">
 
         <nav class="nav-links">
             <a href="dashboard.php" class="nav-item <?= ($current_page == 'dashboard.php') ? 'active' : '' ?>">
@@ -71,29 +85,75 @@ $current_page = basename($_SERVER['PHP_SELF']);
         </nav>
     </div>
 
-    <div class="nav-right">
-        <!-- Botón Toggle de Tema -->
-        <button id="theme-toggle" class="theme-toggle" aria-label="Cambiar tema">
-            <!-- Icono Luna -->
-            <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-            <!-- Icono Sol -->
-            <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-        </button>
+    <div class="nav-right" style="display: flex; align-items: center; gap: 1.5rem;">
 
-        <a href="../actions/auth/logout.php" class="btn-logout" style="text-decoration: none; display: flex; align-items: center; gap: 0.5rem; color: #ef4444; font-weight: 500; cursor: pointer;">
-    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-        <polyline points="16 17 21 12 16 7"></polyline>
-        <line x1="21" y1="12" x2="9" y2="12"></line>
-    </svg>
-    Salir
-</a>
+        <div style="display: flex; align-items: center; gap: 0.75rem; border-right: 1px solid var(--border-color); padding-right: 1.5rem; background: rgba(0, 0, 0, 0.02); border-radius: 8px; padding: 0.25rem 1rem; width: max-content; overflow: hidden; position: relative;">
+            
+            <div class="user-greeting-wrapper" style="position: relative; height: 32px; display: flex; flex-direction: column; justify-content: center; min-width: 140px;">
+                
+                <div class="greeting-text" style="position: absolute; width: 100%; text-align: center;">
+                    ¡Bienvenido! 
+                </div>
+
+                <div class="user-info-reveal" style="display: flex; flex-direction: column; line-height: 1.2;">
+                    <span style="font-weight: 600; font-size: 0.9rem; color: var(--text-main); white-space: nowrap;"><?= $nombre_usuario ?></span>
+                    <span style="font-size: 0.75rem; font-weight: 500; color: <?= $rol_color ?>;"><?= $rol_formateado ?></span>
+                </div>
+
+            </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <button id="theme-toggle" class="theme-toggle" aria-label="Cambiar tema">
+                <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            </button>
+
+            <a href="../actions/auth/logout.php" class="btn-logout" style="text-decoration: none; display: flex; align-items: center; gap: 0.5rem; color: #ef4444; font-weight: 500; cursor: pointer;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                Salir
+            </a>
+        </div>
     </div>
 </header>
 
+<style>
+    /* El texto de "Bienvenido" personalizado */
+    .greeting-text {
+        color: #f59e0b; /* Color Ámbar / Naranja Industrial */
+        font-size: 1rem; /* Un poco más grande */
+        font-weight: 700; /* Más negrita (Bold completo) */
+        letter-spacing: -0.2px; /* Espaciado de letras estilo Apple */
+        text-shadow: 0 1px 2px rgba(0,0,0,0.05); /* Sutil sombra para que resalte */
+        
+        /* Mantenemos tu animación intacta */
+        animation: slideUpFadeOut 0.6s cubic-bezier(0.16, 1, 0.3, 1) 1.2s forwards;
+    }
+
+    /* La info del usuario que entra desde abajo */
+    .user-info-reveal {
+        opacity: 0;
+        transform: translateY(20px);
+        animation: slideUpFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) 1.4s forwards;
+    }
+
+    @keyframes slideUpFadeOut {
+        0% { opacity: 1; transform: translateY(0); }
+        100% { opacity: 0; transform: translateY(-20px); visibility: hidden; }
+    }
+
+    @keyframes slideUpFadeIn {
+        0% { opacity: 0; transform: translateY(20px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
 <main class="main-content">
 
-<!-- Script lógico para el botón Toggle -->
 <script>
     const themeBtn = document.getElementById('theme-toggle');
     const body = document.body;
@@ -163,5 +223,3 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 </script>
-</body>
-</html>

@@ -122,7 +122,7 @@ function getDateBadge($expected_date) {
                     <?php if(empty($pendientes)): ?>
                         <tr>
                             <td colspan="6" class="text-center text-muted" style="padding: 3rem;">
-                                🎉 ¡Excelente! No hay herramientas prestadas en este momento.
+                                No hay herramientas prestadas en este momento.
                             </td>
                         </tr>
                     <?php else: foreach($pendientes as $row): 

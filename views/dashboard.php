@@ -96,7 +96,14 @@ function formatTimeAgo($datetime) {
 
         <div class="urgency-board mt-4" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden;">
             <div class="board-header" style="background: rgba(245, 158, 11, 0.1); padding: 1rem 1.5rem; border-bottom: 1px solid var(--border-color);">
-                <h3 style="margin: 0; font-size: 1.1rem; color: #d97706;">⚠️ Alerta de Reabastecimiento</h3>
+                <h3 style="margin: 0; font-size: 1.1rem; color: #d97706; display: flex; align-items: center; gap: 0.5rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                        <path d="M12 9v4"/>
+                        <path d="M12 17h.01"/>
+                    </svg>
+                    Alerta de Reabastecimiento
+                </h3>
             </div>
             <table class="modern-table" style="width: 100%; border-collapse: collapse;">
                 <thead>

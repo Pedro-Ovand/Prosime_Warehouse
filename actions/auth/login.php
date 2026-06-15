@@ -54,16 +54,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Regenerar ID de sesión para mitigar ataques de Fijación de Sesión (Session Fixation)
             session_regenerate_id(true);
 
-            // Inyección de variables de sesión seguras
+            // Inyección de variables de sesión seguras y ESTANDARIZADAS
             $_SESSION['user_id'] = $user->id;
-            $_SESSION['user_nombre'] = $user->first_name . ' ' . $user->paternal_last_name;
             
-            // Conservamos esta para no romper tu Dashboard actual
-            $_SESSION['user_rol'] = $user->role; 
+            // LA CLAVE: Guardamos el nombre completo en una variable llamada 'user_nombre'
+            $_SESSION['user_nombre'] = trim($user->first_name . ' ' . $user->paternal_last_name);
             
-            // LA NUEVA LLAVE MAESTRA para el módulo de Personal y futuros módulos
             $_SESSION['role'] = $user->role;     
-            
             $_SESSION['user_logged'] = true;
 
             // Redirección al Dashboard operativo principal

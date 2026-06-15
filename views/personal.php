@@ -84,7 +84,7 @@ try {
                     <div id="seccion_empleado">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                             <h3 id="titulo_form_empleado" style="color: var(--prosime-blue); margin: 0;">Datos del Trabajador</h3>
-                            <button type="button" class="btn_cancelar_edicion" onclick="cancelarEdicion()" style="display: none; background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.85rem; text-decoration: underline;">Cancelar Edición</button>
+                            <button type="button" class="btn_cancelar_edicion" onclick="cancelarEdicion()" style="display: none; background: #ef4444; border: none; color: #ffffffff; cursor: pointer; font-size: 0.85rem; width: 130px; height: 40px; border-radius: 20px; text-decoration: none; font-weight: bold;">Cancelar Edición</button>
                         </div>
                         
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-4">
@@ -190,11 +190,11 @@ try {
                         <span class="v0-search-icon" style="display: flex; align-items: center; justify-content: center;">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                         </span>
-                        <input type="text" id="buscadorDirectorio" class="modern-input" style="border-radius: 999px; padding-left: 2.5rem;" placeholder="Buscar por nombre, puesto o rol..." onkeyup="filtrarDirectorio()">
+                        <input type="text" id="buscadorDirectorio" class="modern-input" style="border-radius: 999px; padding-left: 2.5rem;" placeholder="Buscar por nombre, puesto o rol..." onkeyup="filtrarDirectorioLocal()">
                     </div>
                     
                     <div class="custom-checkbox-wrapper">
-                        <input type="checkbox" id="chk_inactivos" class="custom-checkbox" onchange="filtrarDirectorio()">
+                        <input type="checkbox" id="chk_inactivos" class="custom-checkbox" onchange="filtrarDirectorioLocal()">
                         <label for="chk_inactivos" style="font-size: 0.85rem; color: var(--text-muted); cursor: pointer; user-select: none;">
                             Mostrar personal inactivo (dados de baja o bloqueados)
                         </label>
@@ -209,12 +209,12 @@ try {
                             <?php else: foreach($empleados as $emp): 
                                 $isActivo = ($emp->is_active == 1);
                             ?>
-                                <tr class="fila-directorio" data-status="<?= $isActivo ? 'ACTIVO' : 'INACTIVO' ?>">
+                                <tr class="fila-directorio" data-status="<?= $isActivo ? 'ACTIVO' : 'INACTIVO' ?>" style="<?= !$isActivo ? 'display: none;' : '' ?>">
                                     <td>
-                                        <div style="font-weight: 600; <?= !$isActivo ? 'color: #9ca3af; text-decoration: line-through;' : '' ?>">
+                                        <div class="searchable-text" style="font-weight: 600; <?= !$isActivo ? 'color: #9ca3af; text-decoration: line-through;' : '' ?>">
                                             <?= htmlspecialchars($emp->first_name . ' ' . $emp->paternal_last_name . ' ' . $emp->maternal_last_name) ?>
                                         </div>
-                                        <div class="text-muted" style="font-size: 0.8rem;">
+                                        <div class="text-muted searchable-text" style="font-size: 0.8rem;">
                                             <?= htmlspecialchars($emp->position ?? 'Sin puesto asignado') ?>
                                             <?= !$isActivo ? ' <span style="color:#ef4444; font-weight:bold;">(INACTIVO)</span>' : '' ?>
                                         </div>
@@ -242,16 +242,16 @@ try {
                                 $isActivo = ($usu->is_active == 1);
                                 $rolColor = $usu->role === 'ADMIN' ? 'color: #ef4444;' : 'color: var(--prosime-blue);';
                             ?>
-                                <tr class="fila-directorio" data-status="<?= $isActivo ? 'ACTIVO' : 'INACTIVO' ?>">
+                                <tr class="fila-directorio" data-status="<?= $isActivo ? 'ACTIVO' : 'INACTIVO' ?>" style="<?= !$isActivo ? 'display: none;' : '' ?>">
                                     <td>
-                                        <div style="font-weight: 600; <?= !$isActivo ? 'color: #9ca3af; text-decoration: line-through;' : '' ?>">
+                                        <div class="searchable-text" style="font-weight: 600; <?= !$isActivo ? 'color: #9ca3af; text-decoration: line-through;' : '' ?>">
                                             @<?= htmlspecialchars($usu->username) ?>
                                             <?= !$isActivo ? ' <span style="color:#ef4444; font-size: 0.75rem;">(BLOQUEADO)</span>' : '' ?>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="action-btns">
-                                            <span style="font-size: 0.8rem; font-weight: bold; <?= $rolColor ?> margin-right: 1rem; align-self: center;"><?= htmlspecialchars($usu->role) ?></span>
+                                            <span class="searchable-text" style="font-size: 0.8rem; font-weight: bold; <?= $rolColor ?> margin-right: 1rem; align-self: center;"><?= htmlspecialchars($usu->role) ?></span>
                                             
                                             <button type="button" class="btn-icon btn-edit <?= $rol_actual !== 'ADMIN' ? 'btn-locked' : '' ?>" title="Editar / Bloquear Acceso"
                                                 onclick="prepararEdicionUsuario('<?= $usu->id ?>', '<?= htmlspecialchars(addslashes($usu->username)) ?>', '<?= $usu->role ?>', '<?= $isActivo ? 'ACTIVO' : 'INACTIVO' ?>')">
@@ -309,12 +309,17 @@ try {
 
         hiddenTipo.value = tipo;
 
+        // 🛡️ REGLA DE ORO ANTIBUG: Forzar SIEMPRE que el botón sea visible.
+        btnSubmit.style.display = 'inline-flex';
+
         if (tipo === 'EMPLEADO') {
             secEmpleado.style.display = 'block';
             secUsuario.style.display = 'none';
 
             btnSubmit.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Registrar Empleado`;
-            btnSubmit.style.backgroundColor = 'var(--prosime-blue)';
+            
+            // Le quitamos cualquier color inyectado para que el CSS nativo (azul) mande.
+            btnSubmit.style.removeProperty('background-color');
             
             document.getElementById('first_name').required = true;
             document.getElementById('paternal_last_name').required = true;
@@ -326,6 +331,8 @@ try {
             secUsuario.style.display = 'block';
 
             btnSubmit.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Crear Usuario de Sistema`;
+            
+            // Le forzamos el color verde de éxito.
             btnSubmit.style.backgroundColor = 'var(--color-success)';
 
             document.getElementById('first_name').required = false;
@@ -334,6 +341,8 @@ try {
             
             if(document.getElementById('accion_form').value === 'NUEVO') {
                 document.getElementById('password').required = true;
+            } else {
+                document.getElementById('password').required = false;
             }
         }
     }
@@ -341,7 +350,45 @@ try {
     function switchDirectory(tipo) {
         document.getElementById('vista_dir_emp').style.display = (tipo === 'EMP') ? 'block' : 'none';
         document.getElementById('vista_dir_usu').style.display = (tipo === 'USU') ? 'block' : 'none';
+        
+        // Ejecutamos el filtro al cambiar de pestaña para que se refresque correctamente
+        filtrarDirectorioLocal();
     }
+
+    // 🛡️ REGLA DE ORO ANTIBUG: Filtro local que domina sobre personal.js
+    function filtrarDirectorioLocal() {
+        const inputBusqueda = document.getElementById('buscadorDirectorio').value.toLowerCase();
+        const mostrarInactivos = document.getElementById('chk_inactivos').checked;
+        
+        // Filtrar ambas tablas
+        const tablas = ['vista_dir_emp', 'vista_dir_usu'];
+        
+        tablas.forEach(tablaId => {
+            const filas = document.querySelectorAll(`#${tablaId} .fila-directorio`);
+            
+            filas.forEach(fila => {
+                const status = fila.getAttribute('data-status');
+                const textosBuscables = fila.querySelectorAll('.searchable-text');
+                let textoFila = '';
+                
+                textosBuscables.forEach(t => textoFila += t.textContent.toLowerCase() + ' ');
+
+                // Lógica principal
+                const coincideBusqueda = textoFila.includes(inputBusqueda);
+                const debeMostrarPorStatus = mostrarInactivos || status === 'ACTIVO';
+
+                if (coincideBusqueda && debeMostrarPorStatus) {
+                    fila.style.display = ''; // Mostrar (restaura el default de tabla)
+                } else {
+                    fila.style.display = 'none'; // Ocultar
+                }
+            });
+        });
+    }
+
+    // Ejecutar filtro inicial al cargar la página
+    document.addEventListener('DOMContentLoaded', filtrarDirectorioLocal);
+
 </script>
 
 <?php include_once '../includes/footer.php'; ?>
