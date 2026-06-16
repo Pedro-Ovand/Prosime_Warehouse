@@ -2,9 +2,11 @@
 require_once '../includes/header.php'; 
 require_once '../config/database.php';
 
-// ==========================================================================
-// 1. CONFIGURACIÓN: Catálogos Estáticos de Control (Garantiza operación con DB vacía)
-// ==========================================================================
+// 🛡️ REGLA DE SEGURIDAD (RBAC)
+$rol_actual = strtoupper(trim($_SESSION['role'] ?? 'ALMACENISTA'));
+$es_admin = ($rol_actual === 'ADMIN');
+
+// Catálogos Estáticos de Control
 $tipos = ['INVENTARIO GENERAL', 'CONSUMIBLE GENERAL'];
 $unidades = ['PZA', 'KG', 'LTS', 'MTS', 'TRAMO', 'CAJA', 'PAR'];
 ?>
@@ -25,14 +27,34 @@ $unidades = ['PZA', 'KG', 'LTS', 'MTS', 'TRAMO', 'CAJA', 'PAR'];
             </div>
             
             <h1 class="apple-display-lg" style="margin-bottom: 0.5rem; font-size: 28px;">Entrada de Stock</h1>
-            <p class="text-muted" style="margin: 0; font-size: 15px;">Recepción de mercancía de proveedores y alta de nuevos artículos.</p>
+            <p class="text-muted" style="margin: 0; font-size: 15px;">Recepción de mercancía de proveedores, alta de nuevos artículos y ajustes de almacén.</p>
         </div>
 
+        <?php if (isset($_SESSION['mensaje_error'])): ?>
+            <div class="auto-dismiss-alert" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-weight: 500; display: flex; align-items: center; gap: 0.5rem; transition: opacity 0.5s ease, transform 0.5s ease;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                <?= htmlspecialchars($_SESSION['mensaje_error']) ?>
+            </div>
+            <?php unset($_SESSION['mensaje_error']); ?>
+        <?php endif; ?>
+
+        <?php if (isset($_SESSION['mensaje_exito'])): ?>
+            <div class="auto-dismiss-alert" style="background: rgba(16, 185, 129, 0.1); color: #059669; border: 1px solid #10b981; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-weight: 500; display: flex; align-items: center; gap: 0.5rem; transition: opacity 0.5s ease, transform 0.5s ease;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+                <?= htmlspecialchars($_SESSION['mensaje_exito']) ?>
+            </div>
+            <?php unset($_SESSION['mensaje_exito']); ?>
+        <?php endif; ?>
+
         <div style="padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); margin-bottom: 1.5rem; display: flex; justify-content: center;">
-            <div class="apple-segmented-control">
+            <div class="apple-segmented-control" style="width: auto; padding: 4px;">
                 <label class="apple-segment-label">
                     <input type="radio" name="tipo_entrada" id="op_existente" value="EXISTENTE" checked onchange="toggleEntradaMode()">
-                    <span class="apple-segment-text">Sumar a Existente</span>
+                    <span class="apple-segment-text">Ingreso de Proveedor</span>
+                </label>
+                <label class="apple-segment-label">
+                    <input type="radio" name="tipo_entrada" id="op_ajuste" value="AJUSTE" onchange="toggleEntradaMode()">
+                    <span class="apple-segment-text">Ajuste / Corrección</span>
                 </label>
                 <label class="apple-segment-label">
                     <input type="radio" name="tipo_entrada" id="op_nuevo" value="NUEVO" onchange="toggleEntradaMode()">
@@ -43,7 +65,7 @@ $unidades = ['PZA', 'KG', 'LTS', 'MTS', 'TRAMO', 'CAJA', 'PAR'];
 
         <form action="../actions/inventario/procesar_entrada.php" method="POST" id="formEntrada">
             
-            <div id="seccion_existente">
+            <div id="seccion_buscador">
                 <div class="form-group mb-4">
                     <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">Buscar Material Existente:</label>
                     <div class="searchable-dropdown" id="dropdown_material_entrada">
@@ -103,7 +125,7 @@ $unidades = ['PZA', 'KG', 'LTS', 'MTS', 'TRAMO', 'CAJA', 'PAR'];
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;" class="mb-4">
                     <div>
                         <label for="nuevo_minimo" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Alerta de Stock Mínimo:</label>
-                        <input type="number" name="nuevo_minimo" id="nuevo_minimo" class="modern-input" value="1" min="0" style="padding: 0.75rem 1rem;">
+                        <input type="number" name="nuevo_minimo" id="nuevo_minimo" class="modern-input" value="1" min="0" step="0.01" style="padding: 0.75rem 1rem;">
                     </div>
                     <div>
                         <label for="nueva_ubicacion" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Ubicación Física:</label>
@@ -116,28 +138,24 @@ $unidades = ['PZA', 'KG', 'LTS', 'MTS', 'TRAMO', 'CAJA', 'PAR'];
 
             <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;" class="mb-4">
                 <div>
-                    <label for="cantidad_ingreso" class="font-medium" style="display: block; margin-bottom: 0.5rem; color: var(--color-success);">Cantidad a Ingresar:</label>
-                    <input type="number" name="cantidad_ingreso" id="cantidad_ingreso" class="modern-input" value="1" min="1" required style="padding: 0.75rem 1rem; border-color: var(--color-success);">
+                    <label id="label_cantidad" for="cantidad_ingreso" class="font-medium" style="display: block; margin-bottom: 0.5rem; color: #059669;">Cantidad a Ingresar:</label>
+                    <input type="number" name="cantidad_ingreso" id="cantidad_ingreso" class="modern-input" value="1" min="0.01" step="0.01" required style="padding: 0.75rem 1rem; border-color: #059669; font-weight: bold; font-size: 1.1rem;">
+                    <span id="help_ajuste" style="display:none; font-size: 0.75rem; color: var(--text-muted); margin-top: 0.4rem;">Usa el signo "menos" (-) para restar piezas (ej: -2).</span>
                 </div>
                 <div>
-                    <label for="proveedor_notas" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Notas / Factura / Proveedor:</label>
-                    <input type="text" name="proveedor_notas" id="proveedor_notas" class="modern-input" placeholder="Ej. Factura F-4592 Proveedor Truper" style="padding: 0.75rem 1rem;">
+                    <label id="label_notas" for="proveedor_notas" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Notas / Factura / Proveedor:</label>
+                    <input type="text" name="proveedor_notas" id="proveedor_notas" class="modern-input" placeholder="Ej. Factura F-4592 Proveedor Truper" required style="padding: 0.75rem 1rem;">
                 </div>
             </div>
 
             <div style="display: flex; justify-content: flex-end; align-items: center; gap: 1rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
                 
-                <button type="reset" class="btn-apple-secondary">
+                <button type="reset" class="btn-apple-secondary" style="background: #e2e8f0; color: #475569;">
                     Limpiar
                 </button>
                 
-                <button type="submit" class="btn-apple-pill">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                        <polyline points="7 10 12 15 17 10"/>
-                        <line x1="12" x2="12" y1="15" y2="3"/>
-                    </svg>
-                    Registrar Entrada
+                <button type="submit" id="btn_submit_entrada" class="btn-apple-pill" style="color: #ffffff !important;">
+                    Registrar
                 </button>
                 
             </div>
@@ -149,36 +167,117 @@ $unidades = ['PZA', 'KG', 'LTS', 'MTS', 'TRAMO', 'CAJA', 'PAR'];
 
 <script>
     function toggleEntradaMode() {
-        const isNuevo = document.getElementById('op_nuevo').checked;
-        const seccionExistente = document.getElementById('seccion_existente');
+        const modoSeleccionadoElement = document.querySelector('input[name="tipo_entrada"]:checked');
+        if (!modoSeleccionadoElement) return;
+
+        const modoSeleccionado = modoSeleccionadoElement.value;
+        const seccionBuscador = document.getElementById('seccion_buscador');
         const seccionNuevo = document.getElementById('seccion_nuevo');
         const hiddenModo = document.getElementById('modo_formulario');
+        
+        // Elementos dinámicos
+        const inputCantidad = document.getElementById('cantidad_ingreso');
+        const labelCantidad = document.getElementById('label_cantidad');
+        const helpAjuste = document.getElementById('help_ajuste');
+        const labelNotas = document.getElementById('label_notas');
+        const inputNotas = document.getElementById('proveedor_notas');
+        const btnSubmit = document.getElementById('btn_submit_entrada');
         
         const reqSku = document.getElementById('nuevo_sku');
         const reqDesc = document.getElementById('nueva_descripcion');
         const reqTipo = document.getElementById('nuevo_tipo');
         const reqUnidad = document.getElementById('nueva_unidad');
+
+        hiddenModo.value = modoSeleccionado;
         
-        if (isNuevo) {
-            seccionExistente.style.display = 'none';
-            seccionNuevo.style.display = 'block';
-            hiddenModo.value = 'NUEVO';
+        // Forzamos el color de texto blanco para evitar que desaparezca
+        btnSubmit.style.color = "#ffffff";
+
+        // 1. MODO: NUEVO ARTÍCULO
+        if (modoSeleccionado === 'NUEVO') {
+            seccionBuscador.style.display = 'none';
+            if (seccionNuevo) seccionNuevo.style.display = 'block';
             
-            reqSku.setAttribute('required', 'required');
-            reqDesc.setAttribute('required', 'required');
-            reqTipo.setAttribute('required', 'required');
-            reqUnidad.setAttribute('required', 'required');
+            if (reqSku) reqSku.setAttribute('required', 'required');
+            if (reqDesc) reqDesc.setAttribute('required', 'required');
+            if (reqTipo) reqTipo.setAttribute('required', 'required');
+            if (reqUnidad) reqUnidad.setAttribute('required', 'required');
+            
+            inputCantidad.min = "0.01";
+            labelCantidad.textContent = "Stock Inicial:";
+            labelCantidad.style.color = "#2e3192";
+            inputCantidad.style.borderColor = "#2e3192";
+            helpAjuste.style.display = "none";
+            
+            labelNotas.textContent = "Notas / Factura / Proveedor:";
+            inputNotas.placeholder = "Ej. Factura F-4592 Proveedor Truper";
+            
+            // Botón Azul
+            btnSubmit.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Crear e Ingresar`;
+            btnSubmit.style.backgroundColor = "#2e3192"; // Azul Prosime
+
+        // 2. MODO: AJUSTE / CORRECCIÓN
+        } else if (modoSeleccionado === 'AJUSTE') {
+            seccionBuscador.style.display = 'block';
+            if (seccionNuevo) seccionNuevo.style.display = 'none';
+            
+            if (reqSku) reqSku.removeAttribute('required');
+            if (reqDesc) reqDesc.removeAttribute('required');
+            if (reqTipo) reqTipo.removeAttribute('required');
+            if (reqUnidad) reqUnidad.removeAttribute('required');
+            
+            inputCantidad.removeAttribute('min'); 
+            labelCantidad.textContent = "Diferencia de Ajuste:";
+            labelCantidad.style.color = "#d97706";
+            inputCantidad.style.borderColor = "#d97706";
+            helpAjuste.style.display = "block";
+            
+            labelNotas.textContent = "Motivo del Ajuste (Obligatorio):";
+            inputNotas.placeholder = "Ej. Error en captura anterior / Merma no reportada";
+            
+            // Botón Naranja con ícono de Sliders (Ajuste) en lugar de Signo de Dólar
+            btnSubmit.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg> Registrar Ajuste`;
+            btnSubmit.style.backgroundColor = "#d97706"; // Ámbar/Naranja
+
+        // 3. MODO: EXISTENTE (INGRESO PROVEEDOR)
         } else {
-            seccionExistente.style.display = 'block';
-            seccionNuevo.style.display = 'none';
-            hiddenModo.value = 'EXISTENTE';
+            seccionBuscador.style.display = 'block';
+            if (seccionNuevo) seccionNuevo.style.display = 'none';
             
-            reqSku.removeAttribute('required');
-            reqDesc.removeAttribute('required');
-            reqTipo.removeAttribute('required');
-            reqUnidad.removeAttribute('required');
+            if (reqSku) reqSku.removeAttribute('required');
+            if (reqDesc) reqDesc.removeAttribute('required');
+            if (reqTipo) reqTipo.removeAttribute('required');
+            if (reqUnidad) reqUnidad.removeAttribute('required');
+            
+            inputCantidad.min = "0.01";
+            labelCantidad.textContent = "Cantidad a Ingresar:";
+            labelCantidad.style.color = "#059669";
+            inputCantidad.style.borderColor = "#059669";
+            helpAjuste.style.display = "none";
+            
+            labelNotas.textContent = "Notas / Factura / Proveedor:";
+            inputNotas.placeholder = "Ej. Factura F-4592 Proveedor Truper";
+            
+            // Botón Verde
+            btnSubmit.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Registrar Entrada`;
+            btnSubmit.style.backgroundColor = "#10b981"; // Verde Esmeralda
         }
     }
+
+    // Auto-ocultar banners de error/éxito
+    document.addEventListener('DOMContentLoaded', () => {
+        const alerts = document.querySelectorAll('.auto-dismiss-alert');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                alert.style.opacity = '0';
+                alert.style.transform = 'translateY(-10px)';
+                setTimeout(() => alert.remove(), 500);
+            }, 4000);
+        });
+        
+        // Ejecutamos la función al cargar para pintar el botón correctamente desde el inicio
+        toggleEntradaMode();
+    });
 </script>
 
 <script src="../public/js/ventanilla.js"></script>
