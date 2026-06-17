@@ -20,7 +20,13 @@ $item_id = filter_input(INPUT_POST, 'item_id', FILTER_VALIDATE_INT);
 $cantidad = filter_input(INPUT_POST, 'cantidad', FILTER_VALIDATE_INT) ?: 1;
 $proyecto_id = filter_input(INPUT_POST, 'proyecto_id', FILTER_VALIDATE_INT);
 $notas = isset($_POST['notas']) ? htmlspecialchars(trim($_POST['notas'])) : '';
-$expected_date = !empty($_POST['expected_return_date']) ? $_POST['expected_return_date'] : null;
+
+// 🛡️ SEGURIDAD EXTRA: Si es consumible, forzamos la fecha a NULL aunque el HTML envíe algo
+if ($tipo_operacion === 'CONSUMIBLE') {
+    $expected_date = null;
+} else {
+    $expected_date = !empty($_POST['expected_return_date']) ? $_POST['expected_return_date'] : null;
+}
 
 // ID del Almacenista (Protegido por si la sesión llega a fallar)
 $user_id = $_SESSION['user_id'] ?? 1;
@@ -78,7 +84,7 @@ try {
     exit();
 
 } catch (Exception $e) {
-    // ⚠️ Si falla, revertimos TODO
+    // Si falla, revertimos TODO
     if (isset($conn)) {
         $conn->rollBack();
     }

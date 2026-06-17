@@ -2,19 +2,22 @@
 // PROSIME - LÓGICA DE VENTANILLA (IMMEDIATE SEARCHABLE DROPDOWNS)
 // ==========================================================================
 
+// 🛡️ VARIABLE GLOBAL: Almacena la URL dinámica para buscar por categoría
+let currentUrlBusquedaMaterial = '../actions/inventario/search_item_filtered.php?type=INVENTARIO GENERAL';
+
 document.addEventListener('DOMContentLoaded', function() {
     toggleFormMode();
     
-    // Inicializar el Dropdown de Empleados
+    // Inicializar el Dropdown de Empleados (Este no cambia, siempre busca empleados)
     setupSearchableDropdown(
         'dropdown_empleado', 'header_empleado', 'selected_empleado', 'menu_empleado', 'buscar_empleado', 'lista_empleados', 'employee_id', 
         '../actions/personal/search_employee.php', renderEmployeeItem
     );
 
-    // Inicializar el Dropdown de Materiales
+    // Inicializar el Dropdown de Materiales (Le pasamos 'DYNAMIC' para que sepa que debe leer la variable global)
     setupSearchableDropdown(
         'dropdown_material', 'header_material', 'selected_material', 'menu_material', 'buscar_material', 'lista_materiales', 'item_id', 
-        '../actions/inventario/search_item.php', renderMaterialItem
+        'DYNAMIC', renderMaterialItem
     );
 });
 
@@ -24,13 +27,57 @@ function toggleFormMode() {
     const divFecha = document.getElementById('div_fecha_devolucion');
     const inputFecha = document.getElementById('fecha_esperada');
     
+    // 1. Cambiamos la URL global dependiendo de qué botón esté activo
     if (isConsumible) {
+        currentUrlBusquedaMaterial = '../actions/inventario/search_item_filtered.php?type=CONSUMIBLE GENERAL';
+        
         divFecha.style.display = 'none';
         inputFecha.removeAttribute('required');
         inputFecha.value = '';
     } else {
+        currentUrlBusquedaMaterial = '../actions/inventario/search_item_filtered.php?type=INVENTARIO GENERAL';
+        
         divFecha.style.display = 'block';
         inputFecha.setAttribute('required', 'required');
+    }
+    
+    // 2. Limpiamos el buscador para que no se quede con el artículo equivocado seleccionado
+    resetDropdownMaterial();
+}
+
+// Función para vaciar la selección al cambiar de pestaña
+function resetDropdownMaterial() {
+    const hiddenInput = document.getElementById('item_id');
+    const selectedText = document.getElementById('selected_material');
+    const searchInput = document.getElementById('buscar_material');
+    
+    if(hiddenInput) hiddenInput.value = '';
+    if(selectedText) {
+        selectedText.textContent = 'Seleccione un material...';
+        selectedText.style.color = '#9ca3af'; // 🪙 UX: Regresa a gris de sugerencia
+    }
+    if(searchInput) {
+        searchInput.value = '';
+        // Simulamos que el usuario borró el texto para que la lista se limpie en memoria
+        searchInput.dispatchEvent(new Event('input')); 
+    }
+}
+
+// Función para limpiar todo el formulario al presionar "Limpiar"
+function resetHiddenFields() {
+    document.getElementById('employee_id').value = '';
+    document.getElementById('item_id').value = '';
+    
+    const selEmp = document.getElementById('selected_empleado');
+    const selMat = document.getElementById('selected_material');
+    
+    if(selEmp) {
+        selEmp.textContent = 'Seleccione un empleado...';
+        selEmp.style.color = '#9ca3af'; // 🪙 UX: Forzar gris
+    }
+    if(selMat) {
+        selMat.textContent = 'Seleccione un material...';
+        selMat.style.color = '#9ca3af'; // 🪙 UX: Forzar gris
     }
 }
 
@@ -45,11 +92,21 @@ function setupSearchableDropdown(dropdownId, headerId, selectedId, menuId, input
     const hidden = document.getElementById(hiddenId);
     let debounceTimer;
 
-    // Función interna para traer datos (sirve para carga inicial y para cuando teclean)
+    // Al iniciar, nos aseguramos de que el texto de cabecera sea gris por defecto
+    if (selectedText && !hidden.value) {
+        selectedText.style.color = '#9ca3af';
+    }
+
     async function fetchDropdownData(query = '') {
         list.innerHTML = '<div class="dropdown-empty">Cargando opciones...</div>';
         try {
-            const response = await fetch(`${endpoint}?q=${encodeURIComponent(query)}`);
+            // 🛡️ MAGIA: Si el endpoint dice DYNAMIC, leemos la variable global que cambia con los botones.
+            const targetEndpoint = (endpoint === 'DYNAMIC') ? currentUrlBusquedaMaterial : endpoint;
+            
+            // Verificamos si la URL ya tiene parámetros para saber si poner ? o &
+            const separador = targetEndpoint.includes('?') ? '&' : '?';
+            const response = await fetch(`${targetEndpoint}${separador}q=${encodeURIComponent(query)}`);
+            
             const data = await response.json();
             
             list.innerHTML = '';
@@ -61,7 +118,10 @@ function setupSearchableDropdown(dropdownId, headerId, selectedId, menuId, input
                     
                     li.addEventListener('click', () => {
                         selectedText.textContent = renderFn(item, true); // Actualizar texto en cabecera
+                        
+                        // 🖤 MAGIA UX: Cambia el texto a negro cuando el usuario ya seleccionó un registro real
                         selectedText.style.color = 'var(--text-main)';
+                        
                         hidden.value = item.id; // Guardar ID en input oculto
                         menu.classList.remove('active'); // Cerrar el dropdown
                         header.classList.remove('input-error');
@@ -69,7 +129,7 @@ function setupSearchableDropdown(dropdownId, headerId, selectedId, menuId, input
                     list.appendChild(li);
                 });
             } else {
-                list.innerHTML = '<div class="dropdown-empty">No hay registros con stock disponible.</div>';
+                list.innerHTML = '<div class="dropdown-empty">No hay registros con stock disponible para esta categoría.</div>';
             }
         } catch (error) {
             list.innerHTML = '<div class="dropdown-empty" style="color:var(--color-danger)">Error cargando la lista.</div>';
@@ -87,7 +147,7 @@ function setupSearchableDropdown(dropdownId, headerId, selectedId, menuId, input
             menu.classList.add('active');
             input.focus();
             input.value = ''; // Limpiar campo visual de búsqueda
-            fetchDropdownData(''); // <-- NUEVO: Trae todo de inmediato al abrir sin forzar letras
+            fetchDropdownData(''); // Trae todo de inmediato al abrir sin forzar letras
         }
     });
 

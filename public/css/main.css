@@ -619,6 +619,55 @@ select.modern-input {
     color: var(--text-muted) !important;
 }
 
+/* ==========================================================================
+   Efecto Focus Premium para todos los inputs (Estilo Apple / Stripe)
+   ========================================================================== */
+
+/* Transición suave para el cambio de estado */
+.modern-input {
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    color: var(--text-main) !important; /* El texto real ingresado siempre es negro */
+    opacity: 1;
+}
+
+/* Gris claro ÚNICAMENTE para el texto de sugerencia (Placeholder) */
+.modern-input::placeholder {
+    color: #9ca3af !important;
+    opacity: 1;
+}
+
+/* 🪙 MAGIA PARA EL SELECT: Si está seleccionada la primera opción vacía, se pone gris */
+select.modern-input:invalid,
+select.modern-input option[value=""] {
+    color: #9ca3af !important;
+}
+
+/* Cuando el usuario ya elige una opción válida en el select, cambia a negro */
+select.modern-input {
+    color: var(--text-main);
+}
+
+/* El efecto cuando el usuario hace clic o navega al campo */
+.modern-input:focus {
+    outline: none !important;
+    border-color: #2e3192 !important; 
+    box-shadow: 0 0 0 4px rgba(46, 49, 146, 0.15) !important;
+    background-color: #ffffff;
+}
+
+/* Efecto especial para el dropdown de búsqueda cuando está abierto */
+.dropdown-menu.active {
+    border-color: #2e3192;
+    box-shadow: 0 10px 25px -5px rgba(46, 49, 146, 0.1), 0 8px 10px -6px rgba(46, 49, 146, 0.1);
+}
+
+.searchable-dropdown .dropdown-header:focus,
+.searchable-dropdown .dropdown-header.input-error:focus {
+    outline: none;
+}
+
+
+
 /* --- 7. INVENTARIO ANTIGUO V0 (Mantener por si se usa en inventario.php) --- */
 .v0-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
 .v0-tabs { display: flex; background-color: rgba(100, 116, 139, 0.05); border: 1px solid var(--border-color); border-radius: 12px; padding: 0.25rem; }

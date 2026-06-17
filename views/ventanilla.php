@@ -96,14 +96,14 @@ try {
             <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;" class="mb-4">
                 <div>
                     <label for="cantidad" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Cantidad:</label>
-                    <input type="number" name="cantidad" id="cantidad" class="modern-input" value="1" min="1" required style="padding: 0.75rem 1rem;">
+                    <input type="number" name="cantidad" id="cantidad" class="modern-input" placeholder="Ej. 1" min="1" required style="padding: 0.75rem 1rem;">
                 </div>
                 <div>
                     <label for="proyecto" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Proyecto / Destino:</label>
-                    <select name="proyecto_id" id="proyecto" class="modern-input" required style="padding: 0.75rem 1rem;">
-                        <option value="">Seleccione un proyecto...</option>
+                    <select name="proyecto_id" id="proyecto" class="modern-input" required style="padding: 0.75rem 1rem; color: #9ca3af;" onchange="this.style.color = this.value === '' ? '#9ca3af' : 'var(--text-main)'">
+                        <option value="" style="color: #9ca3af;">Seleccione un proyecto...</option>
                         <?php foreach ($proyectos as $proyecto): ?>
-                            <option value="<?= htmlspecialchars($proyecto->id) ?>">
+                            <option value="<?= htmlspecialchars($proyecto->id) ?>" style="color: var(--text-main);">
                                 <?= htmlspecialchars($proyecto->name) ?>
                             </option>
                         <?php endforeach; ?>
@@ -142,6 +142,6 @@ try {
     </div>
 </div>
 
-<script src="../public/js/ventanilla.js"></script>
+<script src="../public/js/ventanilla.js?v=<?php echo time(); ?>"></script>
 
 <?php include_once '../includes/footer.php'; ?>
