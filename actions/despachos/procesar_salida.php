@@ -7,13 +7,16 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once '../../includes/session_check.php';
 require_once '../../config/database.php';
 
+// 🛡️ MAGIA PREMIUM: Le decimos al navegador que la respuesta será un JSON, no HTML
+header('Content-Type: application/json');
+
 // Evitar acceso directo por URL (Solo POST)
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: ../../views/ventanilla.php");
+    echo json_encode(['success' => false, 'message' => 'Acceso denegado']);
     exit();
 }
 
-// 2. Recolección segura (Evitamos FILTER_SANITIZE_STRING por compatibilidad con PHP 8.1+)
+// 2. Recolección segura
 $tipo_operacion = isset($_POST['tipo_operacion']) ? htmlspecialchars(trim($_POST['tipo_operacion'])) : 'PRESTAMO';
 $employee_id = filter_input(INPUT_POST, 'employee_id', FILTER_VALIDATE_INT);
 $item_id = filter_input(INPUT_POST, 'item_id', FILTER_VALIDATE_INT);
@@ -28,7 +31,6 @@ if ($tipo_operacion === 'CONSUMIBLE') {
     $expected_date = !empty($_POST['expected_return_date']) ? $_POST['expected_return_date'] : null;
 }
 
-// ID del Almacenista (Protegido por si la sesión llega a fallar)
 $user_id = $_SESSION['user_id'] ?? 1;
 
 try {
@@ -43,16 +45,26 @@ try {
     $stmtItem->execute([$item_id]);
     $item = $stmtItem->fetch(PDO::FETCH_ASSOC);
 
+    // 🚨 EL CANDADO FINAL: Si alguien burla el JS, el servidor lo atrapa aquí
     if (!$item || $item['current_stock'] < $cantidad) {
-        throw new Exception("Stock insuficiente. Hay {$item['current_stock']} disponibles, pero intentas sacar {$cantidad}.");
+        $stockActual = $item ? $item['current_stock'] : 0;
+        
+        echo json_encode([
+            'success' => false, 
+            'error_type' => 'STOCK_INSUFFICIENT',
+            'available' => $stockActual,
+            'requested' => $cantidad
+        ]);
+        
+        $conn->rollBack();
+        exit(); // Detenemos la ejecución inmediatamente
     }
 
     // -- B. Descuento de Inventario --
     $stmtUpdateStock = $conn->prepare("UPDATE items SET current_stock = current_stock - ? WHERE id = ?");
     $stmtUpdateStock->execute([$cantidad, $item_id]);
 
-    // -- C. Lógica de Reglas de Negocio (Mapeo Oficial de Estados) --
-    // Traducimos la selección del usuario a la nomenclatura exacta de tu base de datos
+    // -- C. Lógica de Reglas de Negocio --
     $tool_status = ($tipo_operacion === 'PRESTAMO') ? 'RETENIDO' : 'CONSUMIDO';
     $trans_type = ($tipo_operacion === 'PRESTAMO') ? 'PRESTAMO_HERRAMIENTA' : 'CONSUMO_DIRECTO';
 
@@ -69,7 +81,7 @@ try {
         $employee_id, 
         $proyecto_id, 
         $cantidad, 
-        $trans_type, // Aquí inyecta 'PRESTAMO_HERRAMIENTA' o 'CONSUMO_DIRECTO'
+        $trans_type, 
         $tool_status, 
         $expected_date, 
         $notas
@@ -78,19 +90,22 @@ try {
     // 4. CONFIRMAR CAMBIOS EN LA BASE DE DATOS
     $conn->commit();
 
-    // 5. Éxito: Guardar mensaje en sesión y redirigir
+    // 5. Éxito: Guardamos la notificación verde en sesión y le decimos al JS que redirija
     $_SESSION['mensaje_exito'] = "Salida registrada correctamente.";
-    header("Location: ../../views/dashboard.php");
+    
+    echo json_encode(['success' => true]);
     exit();
 
 } catch (Exception $e) {
-    // Si falla, revertimos TODO
     if (isset($conn)) {
         $conn->rollBack();
     }
     error_log("Error en procesar_salida: " . $e->getMessage());
     
-    $_SESSION['mensaje_error'] = "Error al procesar: " . $e->getMessage();
-    header("Location: ../../views/ventanilla.php");
+    echo json_encode([
+        'success' => false, 
+        'error_type' => 'SYSTEM_ERROR', 
+        'message' => $e->getMessage()
+    ]);
     exit();
 }

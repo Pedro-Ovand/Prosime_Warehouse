@@ -1,9 +1,7 @@
 <?php 
-// 1. Invocar la seguridad, cabecera visual y conexión a la BD
 require_once '../includes/header.php'; 
 require_once '../config/database.php';
 
-// 2. Cargar los proyectos activos dinámicamente para el menú desplegable
 try {
     $dbConfig = new Database();
     $conn = $dbConfig->getConnection();
@@ -12,7 +10,7 @@ try {
     $proyectos = $stmtProyectos->fetchAll();
 } catch (PDOException $e) {
     error_log("Error cargando proyectos en ventanilla: " . $e->getMessage());
-    $proyectos = []; // Fallback seguro en caso de error
+    $proyectos = [];
 }
 ?>
 
@@ -21,15 +19,9 @@ try {
     <div class="metric-card" style="max-width: 800px; margin: 2rem auto;">
         
         <div class="text-center" style="margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border-color);">
-            
             <div style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; background-color: rgba(46, 49, 146, 0.08); color: var(--prosime-blue); border-radius: 16px; margin-bottom: 1rem;">
-                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                    <polyline points="17 8 12 3 7 8"/>
-                    <line x1="12" x2="12" y1="3" y2="15"/>
-                </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
             </div>
-            
             <h1 class="apple-display-lg" style="margin-bottom: 0.5rem; font-size: 28px;">Ventanilla Operativa</h1>
             <p class="text-muted" style="margin: 0; font-size: 15px;">Registro de salida de herramientas y entrega de consumibles.</p>
         </div>
@@ -127,21 +119,35 @@ try {
             </div>
 
             <div style="display: flex; justify-content: flex-end; align-items: center; gap: 1rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
-                
                 <button type="reset" class="btn-apple-secondary" onclick="resetHiddenFields()">
                     Limpiar
                 </button>
-                
                 <button type="submit" class="btn-apple-pill">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-                    Registrar Salida
+                    <span>Registrar Salida</span>
                 </button>
-                
             </div>
         </form>
     </div>
 </div>
 
-<script src="../public/js/ventanilla.js?v=<?php echo time(); ?>"></script>
+<div id="modal_alerta_stock" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 2.5rem; max-width: 420px; width: 90%; text-align: center; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); animation: modalPulse 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;">
+        <div style="width: 64px; height: 64px; background: rgba(239, 68, 68, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </div>
+        <h3 style="color: var(--text-main); margin-bottom: 0.75rem; font-size: 1.4rem;">Stock Insuficiente</h3>
+        <p style="color: var(--text-muted); font-size: 1rem; margin-bottom: 2rem; line-height: 1.5;">
+            Estás intentando despachar <strong id="alerta_stock_pedido" style="color: var(--text-main);">0</strong> unidades, pero actualmente solo tienes <strong id="alerta_stock_disponible" style="color: #ef4444;">0</strong> en el inventario.
+        </p>
+        <button type="button" onclick="cerrarModalStock()" class="btn-apple-pill" style="width: 100%; justify-content: center; padding: 0.8rem; background: #ef4444; border-color: #ef4444;">
+            Corregir Cantidad
+        </button>
+    </div>
+</div>
+<style>
+    @keyframes modalPulse { 0% { opacity: 0; transform: scale(0.9); } 50% { transform: scale(1.02); } 100% { opacity: 1; transform: scale(1); } }
+</style>
 
+<script src="../public/js/ventanilla.js?v=<?php echo time(); ?>"></script>
 <?php include_once '../includes/footer.php'; ?>

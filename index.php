@@ -39,7 +39,9 @@ unset($_SESSION['login_error']);
         <div class="login-box">
             
             <div class="header-form">
-                <img src="public/assets/logo_prosime.png" alt="Prosime Industrial Logo" class="logo-principal">
+                <div class="logo-wrapper" style="display: flex; justify-content: center; margin-bottom: 1rem;">
+                    <video id="prosime_logo_vid" src="public/assets/video.mp4" class="logo_prosime" muted playsinline disablePictureInPicture oncontextmenu="return false;" style="width: 250px; height: auto; border-radius: 15px;"></video>
+                </div> 
                 <h2>Bienvenido de nuevo</h2>
                 <p class="subtitle">Ingresa tus credenciales para acceder.</p>
             </div>
@@ -81,6 +83,33 @@ unset($_SESSION['login_error']);
 </div>
 
 <script>
+    // ==========================================================================
+    // 🛡️ CONTROL DEL VIDEO DE PROSIME
+    // ==========================================================================
+    document.addEventListener('DOMContentLoaded', function() {
+        const video = document.getElementById('prosime_logo_vid');
+        
+        // ⏱️ Define aquí en qué segundo exacto quieres que se congele el video
+        const segundoDeCorte = 7; 
+        
+        if (video) {
+            // Le damos play manualmente
+            video.play().catch(error => {
+                console.log("El autoplay fue bloqueado por el navegador:", error);
+            });
+
+            // Escuchamos el progreso y pausamos en el segundo indicado
+            video.addEventListener('timeupdate', function() {
+                if (video.currentTime >= segundoDeCorte) {
+                    video.pause(); 
+                }
+            });
+        }
+    });
+
+    // ==========================================================================
+    // 👁️ MOSTRAR / OCULTAR CONTRASEÑA
+    // ==========================================================================
     function togglePassword() {
         const pwdInput = document.getElementById('password');
         const eyeIcon = document.getElementById('eye-icon');
