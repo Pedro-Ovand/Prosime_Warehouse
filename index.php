@@ -83,13 +83,13 @@ unset($_SESSION['login_error']);
 </div>
 
 <script>
-    // ==========================================================================
-    // 🛡️ CONTROL DEL VIDEO DE PROSIME
+
+    // CONTROL DEL VIDEO DE PROSIME
     // ==========================================================================
     document.addEventListener('DOMContentLoaded', function() {
         const video = document.getElementById('prosime_logo_vid');
         
-        // ⏱️ Define aquí en qué segundo exacto quieres que se congele el video
+        //  Define aquí en qué segundo exacto quieres que se congele el video
         const segundoDeCorte = 7; 
         
         if (video) {
@@ -106,10 +106,8 @@ unset($_SESSION['login_error']);
             });
         }
     });
+    // MOSTRAR / OCULTAR CONTRASEÑA
 
-    // ==========================================================================
-    // 👁️ MOSTRAR / OCULTAR CONTRASEÑA
-    // ==========================================================================
     function togglePassword() {
         const pwdInput = document.getElementById('password');
         const eyeIcon = document.getElementById('eye-icon');

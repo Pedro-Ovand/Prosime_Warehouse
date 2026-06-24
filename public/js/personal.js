@@ -1,190 +1,160 @@
-// ==========================================================================
-// LÓGICA DE INTERFAZ: GESTIÓN DE PERSONAL Y SEGURIDAD RBAC
-// ==========================================================================
-
-document.addEventListener('DOMContentLoaded', function() {
-    filtrarDirectorio(); // Oculta inactivos por defecto al cargar
-});
-
-// --- SEGURIDAD FRONTEND (MODAL) ---
-function verificarPermisosAdmin() {
-    const roleInput = document.getElementById('current_user_role');
-    const rolActual = roleInput ? roleInput.value.trim().toUpperCase() : 'ALMACENISTA';
+// 🛡️ Función para jalar los datos del contratista y mandarlos al formulario de edición
+function prepararEdicionContratista(id, firstName, paternal, maternal, companyName, status) {
+    // 1. Cambiamos de pestaña al formulario de Contratista
+    switchTab('CONTRATISTA');
     
-    console.log("Rol detectado por JS:", rolActual);
+    // Marcar el botón de radio visualmente
+    document.getElementById('tab_contratista_radio').checked = true;
 
-    if (rolActual !== 'ADMIN') {
-        const modal = document.getElementById('modal_acceso_denegado');
-        if (modal) {
-            modal.style.display = 'flex';
-        } else {
-            alert('Para poder acceder a este apartado, necesitas ser Administrador');
-        }
-        return false;
-    }
-    return true;
-}
-
-// Función para cerrar el modal al hacer clic en "Entendido"
-function cerrarModalAcceso() {
-    document.getElementById('modal_acceso_denegado').style.display = 'none';
-}
-
-// --- CONTROL DE PESTAÑAS (FORMULARIO) ---
-function switchTab(tipo) {
-    // BLOQUEO DE SEGURIDAD
-    if (tipo === 'USUARIO' && !verificarPermisosAdmin()) return;
-
-    if(document.getElementById('accion_form').value === 'EDITAR') {
-        cancelarEdicion();
-    }
-    
-    document.getElementById('tipo_alta').value = tipo;
-    const isEmp = (tipo === 'EMPLEADO');
-    
-    document.getElementById('tab_empleado').classList.toggle('active', isEmp);
-    document.getElementById('tab_usuario').classList.toggle('active', !isEmp);
-    
-    document.getElementById('seccion_empleado').style.display = isEmp ? 'block' : 'none';
-    document.getElementById('seccion_usuario').style.display = isEmp ? 'none' : 'block';
-    
-    const btnSubmit = document.getElementById('btn_submit');
-    btnSubmit.textContent = isEmp ? 'Registrar Empleado' : 'Crear Usuario de Sistema';
-    btnSubmit.style.backgroundColor = isEmp ? 'var(--prosime-blue)' : '#10b981';
-    btnSubmit.style.borderColor = isEmp ? 'var(--prosime-blue)' : '#10b981';
-    
-    // --- MANEJO DE CAMPOS OBLIGATORIOS (REQUIRED) ---
-    const isNuevo = document.getElementById('accion_form').value === 'NUEVO';
-    
-    document.getElementById('first_name').required = isEmp;
-    document.getElementById('paternal_last_name').required = isEmp;
-    document.getElementById('maternal_last_name').required = isEmp;
-    
-    document.getElementById('username').required = !isEmp;
-    // La contraseña SOLO es obligatoria si estamos creando un NUEVO usuario.
-    document.getElementById('password').required = (!isEmp && isNuevo); 
-}
-
-// --- CONTROL DE PESTAÑAS (DIRECTORIO) ---
-function switchDirectory(tipo) {
-    // BLOQUEO DE SEGURIDAD
-    if (tipo === 'USU' && !verificarPermisosAdmin()) return;
-
-    const isEmp = (tipo === 'EMP');
-    document.getElementById('tab_dir_emp').classList.toggle('active', isEmp);
-    document.getElementById('tab_dir_usu').classList.toggle('active', !isEmp);
-    document.getElementById('vista_dir_emp').style.display = isEmp ? 'block' : 'none';
-    document.getElementById('vista_dir_usu').style.display = isEmp ? 'none' : 'block';
-    filtrarDirectorio();
-}
-
-// --- MOTOR DE BÚSQUEDA Y FILTRO DE INACTIVOS ---
-function filtrarDirectorio() {
-    const buscador = document.getElementById('buscadorDirectorio');
-    if (!buscador) return; // Previene errores si el DOM no ha cargado
-    
-    const query = buscador.value.toLowerCase().trim();
-    const chkInactivos = document.getElementById('chk_inactivos');
-    const mostrarInactivos = chkInactivos ? chkInactivos.checked : false;
-    const vistaActiva = document.getElementById('tab_dir_emp').classList.contains('active') ? 'vista_dir_emp' : 'vista_dir_usu';
-    
-    const filas = document.querySelectorAll(`#${vistaActiva} .fila-directorio`);
-    
-    filas.forEach(fila => {
-        const contenido = fila.textContent.toLowerCase();
-        const status = fila.getAttribute('data-status');
-        
-        const pasaTexto = contenido.includes(query);
-        const pasaStatus = (status === 'ACTIVO') || (status === 'INACTIVO' && mostrarInactivos);
-
-        fila.style.display = (pasaTexto && pasaStatus) ? '' : 'none';
-    });
-}
-
-// --- CONTROLADORES DE EDICIÓN ---
-function prepararEdicionEmpleado(id, nombre, paterno, materno, puesto, status) {
-    switchTab('EMPLEADO');
+    // 2. Cambiamos los controles de acción a modo EDICIÓN
     document.getElementById('accion_form').value = 'EDITAR';
     document.getElementById('registro_id').value = id;
-    
-    document.getElementById('first_name').value = nombre;
-    document.getElementById('paternal_last_name').value = paterno;
-    document.getElementById('maternal_last_name').value = materno;
-    document.getElementById('position').value = puesto;
-    document.getElementById('status_emp').value = status;
-    
-    const titulo = document.getElementById('titulo_form_empleado');
-    titulo.textContent = 'Editando: ' + nombre;
-    titulo.style.color = '#d97706'; 
-    
+    document.getElementById('titulo_form_contratista').textContent = "Modificar Contratista Externo";
+
+    // 3. Inyectamos los datos en las cajas de texto
+    document.getElementById('c_first_name').value = firstName;
+    document.getElementById('c_paternal_last_name').value = paternal;
+    document.getElementById('c_maternal_last_name').value = maternal;
+    document.getElementById('company_name').value = companyName;
+    document.getElementById('status_con').value = status;
+
+    // 4. Mostramos el botón de estatus (Activo/Inactivo) y el de Cancelar Edición
+    document.querySelectorAll('#seccion_contratista .div_estatus').forEach(el => el.style.display = 'block');
+    document.querySelectorAll('#seccion_contratista .btn_cancelar_edicion').forEach(el => el.style.display = 'inline-block');
+
+    // Cambiar texto del botón principal
     const btnSubmit = document.getElementById('btn_submit');
-    btnSubmit.textContent = 'Actualizar Empleado';
-    btnSubmit.style.backgroundColor = '#d97706';
-    btnSubmit.style.borderColor = '#d97706';
-    
-    document.querySelectorAll('.div_estatus').forEach(el => el.style.display = 'block');
-    document.querySelectorAll('.btn_cancelar_edicion').forEach(el => el.style.display = 'block');
-    
-    document.getElementById('formPersonal').action = '../actions/personal/procesar_edicion.php';
-    document.getElementById('formPersonal').scrollIntoView({ behavior: 'smooth' });
+    btnSubmit.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Guardar Cambios`;
 }
 
-function prepararEdicionUsuario(id, username, role, status) {
-    if (!verificarPermisosAdmin()) return; // Doble validación
-
-    switchTab('USUARIO');
-    document.getElementById('accion_form').value = 'EDITAR';
-    document.getElementById('registro_id').value = id;
-    
-    document.getElementById('username').value = username;
-    document.getElementById('password').required = false; 
-    document.getElementById('lbl_password').textContent = 'Nueva Contraseña (Opcional):';
-    document.getElementById('role').value = role;
-    document.getElementById('status_usu').value = status;
-    
-    const titulo = document.getElementById('titulo_form_usuario');
-    titulo.textContent = 'Editando: @' + username;
-    titulo.style.color = '#d97706'; 
-    
-    const btnSubmit = document.getElementById('btn_submit');
-    btnSubmit.textContent = 'Actualizar Usuario';
-    btnSubmit.style.backgroundColor = '#d97706';
-    btnSubmit.style.borderColor = '#d97706';
-    
-    document.querySelectorAll('.div_estatus').forEach(el => el.style.display = 'block');
-    document.querySelectorAll('.btn_cancelar_edicion').forEach(el => el.style.display = 'block');
-    
-    document.getElementById('formPersonal').action = '../actions/personal/procesar_edicion.php';
-    document.getElementById('formPersonal').scrollIntoView({ behavior: 'smooth' });
-}
-
+// Modificar o expander tu función cancelarEdicion() existente para limpiar contratistas
 function cancelarEdicion() {
     document.getElementById('accion_form').value = 'NUEVO';
     document.getElementById('registro_id').value = '';
     
-    const form = document.getElementById('formPersonal');
-    form.reset();
-    form.action = '../actions/personal/procesar_alta.php';
-    
-    const titEmp = document.getElementById('titulo_form_empleado');
-    titEmp.textContent = 'Datos del Trabajador';
-    titEmp.style.color = 'var(--prosime-blue)';
-    
-    const titUsu = document.getElementById('titulo_form_usuario');
-    titUsu.textContent = 'Credenciales de Acceso';
-    titUsu.style.color = '#10b981';
-    
-    document.getElementById('lbl_password').textContent = 'Contraseña Temporal:';
-    
-    const isEmp = document.getElementById('tipo_alta').value === 'EMPLEADO';
-    const btnSubmit = document.getElementById('btn_submit');
-    btnSubmit.textContent = isEmp ? 'Registrar Empleado' : 'Crear Usuario de Sistema';
-    btnSubmit.style.backgroundColor = isEmp ? 'var(--prosime-blue)' : '#10b981';
-    btnSubmit.style.borderColor = isEmp ? 'var(--prosime-blue)' : '#10b981';
-    
-    // Al cancelar la edición, restauramos la obligatoriedad de la contraseña para un usuario nuevo
-    document.getElementById('password').required = !isEmp;
-    
+    // Resetear textos de títulos
+    document.getElementById('titulo_form_empleado').textContent = "Datos del Trabajador";
+    document.getElementById('titulo_form_contratista').textContent = "Datos del Personal Externo";
+    document.getElementById('titulo_form_usuario').textContent = "Credenciales de Acceso";
+
+    // Limpiar cajas de texto
+    document.getElementById('formPersonal').reset();
+
+    // Esconder selectores de estatus y botones de cancelar
     document.querySelectorAll('.div_estatus').forEach(el => el.style.display = 'none');
     document.querySelectorAll('.btn_cancelar_edicion').forEach(el => el.style.display = 'none');
+
+    // Restaurar pestaña según lo que esté activo
+    const tipoActual = document.getElementById('tipo_alta').value;
+    switchTab(tipoActual);
+}
+
+// Función para jalar los datos del USUARIO al formulario de edición
+function prepararEdicionUsuario(id, username, role, status) {
+    // 1. Cambiamos de pestaña al formulario de Usuario
+    switchTab('USUARIO');
+    
+    // Marcar el botón de radio visualmente
+    document.getElementById('tab_usuario_radio').checked = true;
+
+    // 2. Cambiamos los controles de acción a modo EDICIÓN
+    document.getElementById('accion_form').value = 'EDITAR';
+    document.getElementById('registro_id').value = id;
+    document.getElementById('titulo_form_usuario').textContent = "Modificar Usuario de Sistema";
+
+    // 3. Inyectamos los datos en las cajas de texto
+    document.getElementById('username').value = username;
+    document.getElementById('role').value = role;
+    document.getElementById('status_usu').value = status;
+    
+    // 🛡️ La contraseña la dejamos en blanco por seguridad. 
+    // Solo si el administrador escribe algo nuevo aquí, se cambiará.
+    document.getElementById('password').value = '';
+    document.getElementById('password').required = false; 
+
+    // 4. Mostramos el botón de estatus (Con Acceso / Bloqueado) y el de Cancelar Edición
+    document.querySelectorAll('#seccion_usuario .div_estatus').forEach(el => el.style.display = 'block');
+    document.querySelectorAll('#seccion_usuario .btn_cancelar_edicion').forEach(el => el.style.display = 'inline-block');
+
+    // Cambiar texto del botón principal
+    const btnSubmit = document.getElementById('btn_submit');
+    btnSubmit.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Guardar Cambios`;
+}
+
+// 🛡️ Función para jalar los datos del EMPLEADO al formulario de edición
+function prepararEdicionEmpleado(id, firstName, paternal, maternal, position, status) {
+    // 1. Cambiamos de pestaña al formulario de Empleado
+    switchTab('EMPLEADO');
+    
+    // Marcar el botón de radio visualmente
+    document.getElementById('tab_empleado_radio').checked = true;
+
+    // 2. Cambiamos los controles de acción a modo EDICIÓN
+    document.getElementById('accion_form').value = 'EDITAR';
+    document.getElementById('registro_id').value = id;
+    document.getElementById('titulo_form_empleado').textContent = "Modificar Datos del Trabajador";
+
+    // 3. Inyectamos los datos en las cajas de texto
+    document.getElementById('first_name').value = firstName;
+    document.getElementById('paternal_last_name').value = paternal;
+    document.getElementById('maternal_last_name').value = maternal;
+    document.getElementById('position').value = position;
+    document.getElementById('status_emp').value = status;
+
+    // 4. Mostramos el botón de estatus (Activo/Inactivo) y el de Cancelar Edición
+    document.querySelectorAll('#seccion_empleado .div_estatus').forEach(el => el.style.display = 'block');
+    document.querySelectorAll('#seccion_empleado .btn_cancelar_edicion').forEach(el => el.style.display = 'inline-block');
+
+    // Cambiar texto del botón principal
+    const btnSubmit = document.getElementById('btn_submit');
+    btnSubmit.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Guardar Cambios`;
+}
+
+
+// ==========================================================================
+// 🛡️ CANDADO DE SEGURIDAD: VALIDACIÓN OBLIGATORIA CON MODAL PREMIUM
+
+document.getElementById('formPersonal').addEventListener('submit', function(event) {
+    const tipoAlta = document.getElementById('tipo_alta').value;
+
+    // Solo si estamos en la pestaña de crear/editar un USUARIO de sistema
+    if (tipoAlta === 'USUARIO') {
+        const inputUsername = document.getElementById('username');
+        const usernameValue = inputUsername.value.trim();
+        
+        // Expresión regular: requiere texto + @ + texto + .com obligatoriamente
+        const emailRegex = /^[^\s@]+@[^\s@]+\.com$/i;
+
+        if (!emailRegex.test(usernameValue)) {
+            // 1. DETENEMOS EL ENVÍO DEL FORMULARIO
+            event.preventDefault();
+
+            // 2. Abrimos el modal de advertencia visual elegante
+            const modalEmail = document.getElementById('modal_alerta_email');
+            if (modalEmail) {
+                modalEmail.style.display = 'flex';
+            }
+            
+            // 3. Resaltamos la caja de texto en rojo para guiar la vista del almacenista
+            inputUsername.style.borderColor = '#d97706';
+            inputUsername.style.boxShadow = '0 0 0 3px rgba(245, 158, 11, 0.15)';
+        }
+    }
+});
+
+// Función para cerrar el modal de correo y enfocar el campo automáticamente
+function cerrarModalEmail() {
+    const modalEmail = document.getElementById('modal_alerta_email');
+    if (modalEmail) {
+        modalEmail.style.display = 'none';
+    }
+    
+    const inputUsername = document.getElementById('username');
+    if (inputUsername) {
+        // Devolvemos sus estilos originales de Prosime
+        inputUsername.style.borderColor = '';
+        inputUsername.style.boxShadow = '';
+        // Mandamos el cursor directo a la caja para que el usuario escriba el .com rápido
+        inputUsername.focus();
+    }
 }

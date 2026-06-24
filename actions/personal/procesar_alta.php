@@ -1,6 +1,5 @@
 <?php
-// 1. Inicialización y Seguridad
-if (session_status() === PHP_SESSION_NONE) { session_start(); }
+session_start();
 require_once '../../includes/session_check.php';
 require_once '../../config/database.php';
 
@@ -9,77 +8,81 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit();
 }
 
-$tipo_alta = filter_input(INPUT_POST, 'tipo_alta', FILTER_SANITIZE_STRING);
+$tipo_alta = $_POST['tipo_alta'] ?? 'EMPLEADO';
+$accion_form = $_POST['accion_form'] ?? 'NUEVO';
+$registro_id = $_POST['registro_id'] ?? null;
 
 try {
     $db = new Database();
     $conn = $db->getConnection();
-    
-    // Convertimos a mayúsculas y limpiamos espacios para evitar bloqueos falsos
-    $rol_sesion = strtoupper(trim($_SESSION['role'] ?? ''));
 
     if ($tipo_alta === 'EMPLEADO') {
-        // --- LÓGICA DE ALTA DE EMPLEADO (Alineada a tu DB real) ---
-        $nombre  = htmlspecialchars(trim($_POST['first_name']));
-        $paterno = htmlspecialchars(trim($_POST['paternal_last_name']));
-        $materno = htmlspecialchars(trim($_POST['maternal_last_name']));
-        $puesto  = htmlspecialchars(trim($_POST['position']));
+        $first_name = trim($_POST['first_name']);
+        $paternal_last_name = trim($_POST['paternal_last_name']);
+        $maternal_last_name = trim($_POST['maternal_last_name']);
+        $position = trim($_POST['position']);
+        $status = ($_POST['status_emp'] === 'ACTIVO') ? 1 : 0;
 
-        if (empty($nombre) || empty($paterno) || empty($materno)) {
-            throw new Exception("El nombre, apellido paterno y materno son obligatorios.");
+        if ($accion_form === 'NUEVO') {
+            $stmt = $conn->prepare("INSERT INTO employees (first_name, paternal_last_name, maternal_last_name, position, is_active) VALUES (?, ?, ?, ?, 1)");
+            $stmt->execute([$first_name, $paternal_last_name, $maternal_last_name, $position]);
+            $_SESSION['mensaje_exito'] = "Empleado registrado con éxito.";
+        } else {
+            $stmt = $conn->prepare("UPDATE employees SET first_name = ?, paternal_last_name = ?, maternal_last_name = ?, position = ?, is_active = ? WHERE id = ?");
+            $stmt->execute([$first_name, $paternal_last_name, $maternal_last_name, $position, $status, $registro_id]);
+            $_SESSION['mensaje_exito'] = "Datos de empleado actualizados.";
         }
 
-        // Insertamos usando tus columnas reales: maternal_last_name, position e is_active
-        $stmt = $conn->prepare("INSERT INTO employees (first_name, paternal_last_name, maternal_last_name, position, is_active) VALUES (?, ?, ?, ?, 1)");
-        $stmt->execute([$nombre, $paterno, $materno, $puesto]);
+    } elseif ($tipo_alta === 'CONTRATISTA') {
+        // 🛡️ REGLAS PARA PERSONAL EXTERNO
+        $first_name = trim($_POST['c_first_name']);
+        $paternal_last_name = trim($_POST['c_paternal_last_name']);
+        $maternal_last_name = trim($_POST['c_maternal_last_name']);
+        $company_name = trim($_POST['company_name']);
+        $status = ($_POST['status_con'] === 'ACTIVO') ? 1 : 0;
 
-        $_SESSION['mensaje_exito'] = "Empleado {$nombre} {$paterno} registrado correctamente.";
-
-    } else if ($tipo_alta === 'USUARIO') {
-        // --- BLINDAJE INFESTABLE DE ROL ---
-        if ($rol_sesion !== 'ADMIN') {
-            throw new Exception("Acceso denegado: Se requieren privilegios de Administrador.");
+        if ($accion_form === 'NUEVO') {
+            $stmt = $conn->prepare("INSERT INTO contractors (first_name, paternal_last_name, maternal_last_name, company_name, is_active) VALUES (?, ?, ?, ?, 1)");
+            $stmt->execute([$first_name, $paternal_last_name, $maternal_last_name, $company_name]);
+            $_SESSION['mensaje_exito'] = "Contratista externo registrado con éxito.";
+        } else {
+            $stmt = $conn->prepare("UPDATE contractors SET first_name = ?, paternal_last_name = ?, maternal_last_name = ?, company_name = ?, is_active = ? WHERE id = ?");
+            $stmt->execute([$first_name, $paternal_last_name, $maternal_last_name, $company_name, $status, $registro_id]);
+            $_SESSION['mensaje_exito'] = "Datos de contratista actualizados.";
         }
 
-        // --- LÓGICA DE ALTA DE USUARIO ---
-        $usuario = htmlspecialchars(trim($_POST['username'])); // Viene del input 'username'
-        $password_plano = trim($_POST['password']);
-        $rol = filter_input(INPUT_POST, 'role', FILTER_SANITIZE_STRING);
+    } elseif ($tipo_alta === 'USUARIO') {
+        $username = trim($_POST['username']);
+        
+        // 🛡️ Usamos ?? '' por si viene vacía durante una edición
+        $password = $_POST['password'] ?? ''; 
+        $role = $_POST['role'];
+        $status = ($_POST['status_usu'] === 'ACTIVO') ? 1 : 0;
 
-        if (empty($usuario) || empty($password_plano)) {
-            throw new Exception("El correo de usuario y la contraseña son obligatorios.");
+        if ($accion_form === 'NUEVO') {
+            $hashed_password = password_hash($password, PASSWORD_BCRYPT);
+            $stmt = $conn->prepare("INSERT INTO users (email, password, role, is_active) VALUES (?, ?, ?, 1)");
+            $stmt->execute([$username, $hashed_password, $role]);
+            $_SESSION['mensaje_exito'] = "Usuario de sistema creado con éxito.";
+        } else {
+            if (!empty($password)) {
+                $hashed_password = password_hash($password, PASSWORD_BCRYPT);
+                $stmt = $conn->prepare("UPDATE users SET email = ?, password = ?, role = ?, is_active = ? WHERE id = ?");
+                $stmt->execute([$username, $hashed_password, $role, $status, $registro_id]);
+            } else {
+                $stmt = $conn->prepare("UPDATE users SET email = ?, role = ?, is_active = ? WHERE id = ?");
+                $stmt->execute([$username, $role, $status, $registro_id]);
+            }
+            $_SESSION['mensaje_exito'] = "Credenciales de usuario actualizadas.";
         }
-
-        if (strlen($password_plano) < 6) {
-            throw new Exception("Por seguridad, la contraseña debe tener al menos 6 caracteres.");
-        }
-
-        // Tu columna real se llama 'email', verificamos ahí
-        $stmtCheck = $conn->prepare("SELECT id FROM users WHERE email = ?");
-        $stmtCheck->execute([$usuario]);
-        if ($stmtCheck->rowCount() > 0) {
-            throw new Exception("El correo '{$usuario}' ya está registrado. Elija otro.");
-        }
-
-        $password_encriptado = password_hash($password_plano, PASSWORD_DEFAULT);
-
-        // Tu tabla real usa las columnas 'email' e 'is_active'
-        $stmtUser = $conn->prepare("INSERT INTO users (email, password, role, is_active) VALUES (?, ?, ?, 1)");
-        $stmtUser->execute([$usuario, $password_encriptado, $rol]);
-
-        $_SESSION['mensaje_exito'] = "Usuario '{$usuario}' creado con éxito.";
     }
 
     header("Location: ../../views/personal.php");
     exit();
 
 } catch (PDOException $e) {
-    error_log("Error de BD en procesar_alta: " . $e->getMessage());
-    $_SESSION['mensaje_error'] = "Error interno de base de datos al guardar.";
-    header("Location: ../../views/personal.php");
-    exit();
-} catch (Exception $e) {
-    $_SESSION['mensaje_error'] = $e->getMessage();
+    error_log("Error procesando alta/modificación: " . $e->getMessage());
+    $_SESSION['mensaje_error'] = "Hubo un problema al procesar el registro.";
     header("Location: ../../views/personal.php");
     exit();
 }
