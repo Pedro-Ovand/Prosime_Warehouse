@@ -1,4 +1,12 @@
 <?php 
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
+
+$rol_actual = strtoupper(trim($_SESSION['role'] ?? 'ALMACENISTA'));
+
+if ($rol_actual === 'VISUALIZADOR') {
+    $_SESSION['mensaje_error'] = "Acceso Denegado: Tu rol de Visualizador no permite ingresar mercancía al sistema.";
+    header("Location: dashboard.php");
+}
 require_once '../includes/header.php'; 
 require_once '../config/database.php';
 

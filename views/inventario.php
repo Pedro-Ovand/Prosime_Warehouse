@@ -6,9 +6,11 @@ require_once '../config/database.php';
 $inventario = [];
 $error_db = null;
 
-// 🛡️ REGLA DE SEGURIDAD RBAC
 $rol_actual = strtoupper(trim($_SESSION['role'] ?? 'ALMACENISTA'));
-$es_admin = ($rol_actual === 'ADMIN');
+
+// 🛡️ REGLA MAESTRA DE PERMISOS: 
+// SUPER_ADMIN, ADMIN y ALMACENISTA pueden editar. El VISUALIZADOR no.
+$puede_editar = ($rol_actual !== 'VISUALIZADOR');
 
 try {
     $dbConfig = new Database();
@@ -35,8 +37,15 @@ function determinarAlertaStock($current, $min) {
 ?>
 
 <div class="main-content">
-    <div class="dashboard-header mb-4">
+    <div class="dashboard-header mb-4" style="display: flex; justify-content: space-between; align-items: center;">
         <h1>Inventario</h1>
+        
+        <?php if ($puede_editar): ?>
+        <a href="entrada.php" class="btn-apple-pill" style="text-decoration: none;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Nuevo Material
+        </a>
+        <?php endif; ?>
     </div>
 
     <?php if ($error_db): ?>
@@ -92,7 +101,7 @@ function determinarAlertaStock($current, $min) {
                         <th style="text-align: center;">MÍNIMO</th>
                         <th style="text-align: center;">STOCK</th>
                         <th style="text-align: center;">ESTADO</th>
-                        <?php if($es_admin): ?>
+                        <?php if($puede_editar): ?>
                             <th style="text-align: center; width: 100px;">ACCIONES</th>
                         <?php endif; ?>
                     </tr>
@@ -100,7 +109,7 @@ function determinarAlertaStock($current, $min) {
                 <tbody>
                     <?php if (empty($inventario)): ?>
                         <tr>
-                            <td colspan="<?= $es_admin ? '8' : '7' ?>" class="text-center text-muted" style="padding: 3rem; font-style: italic;">
+                            <td colspan="<?= $puede_editar ? '8' : '7' ?>" class="text-center text-muted" style="padding: 3rem; font-style: italic;">
                                 El almacén se encuentra vacío en este momento.
                             </td>
                         </tr>
@@ -123,16 +132,22 @@ function determinarAlertaStock($current, $min) {
                             </td>
                             <td style="text-align: center;"><?= determinarAlertaStock($item->current_stock, $item->minimum_stock) ?></td>
                             
-                            <?php if($es_admin): ?>
+                            <?php if($puede_editar): ?>
                                 <td style="text-align: center;">
                                     <div class="action-btns" style="justify-content: center;">
                                         <button type="button" class="btn-icon btn-edit" title="Editar Material" onclick="editarMaterial(<?= $item->id ?>, this)">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
                                         </button>
                                         
+                                        <?php if($rol_actual === 'ADMIN' || $rol_actual === 'SUPER_ADMIN'): ?>
                                         <button type="button" class="btn-icon" title="Eliminar Material" style="color: #ef4444;" onclick="solicitarConfirmacionEliminar(<?= $item->id ?>, '<?= htmlspecialchars(addslashes($item->sku)) ?>')">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
                                         </button>
+                                        <?php else: ?>
+                                        <button type="button" class="btn-icon btn-locked" title="Solo el Administrador puede eliminar material">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                        </button>
+                                        <?php endif; ?>
                                     </div>
                                 </td>
                             <?php endif; ?>
@@ -144,7 +159,8 @@ function determinarAlertaStock($current, $min) {
     </div>
 </div>
 
-<?php if($es_admin): ?>
+<?php if($puede_editar): ?>
+<?php if($rol_actual === 'ADMIN' || $rol_actual === 'SUPER_ADMIN'): ?>
 <div id="modal_confirmar_eliminar" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
     <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 2rem; max-width: 440px; width: 90%; text-align: center; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2); animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;">
         
@@ -170,16 +186,8 @@ function determinarAlertaStock($current, $min) {
         </div>
     </div>
 </div>
-
-<style>
-    @keyframes modalFadeIn {
-        from { opacity: 0; transform: translateY(15px) scale(0.97); }
-        to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-</style>
 <?php endif; ?>
 
-<?php if($es_admin): ?>
 <div id="modal_editar_material" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
     <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; width: 90%; max-width: 800px; max-height: 90vh; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); animation: modalFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;">
         
@@ -292,10 +300,12 @@ function determinarAlertaStock($current, $min) {
 </div>
 <?php endif; ?>
 
-
-
-
-
+<style>
+    @keyframes modalFadeIn {
+        from { opacity: 0; transform: translateY(15px) scale(0.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+</style>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -305,7 +315,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Le damos 4 segundos (4000 milisegundos) de vida al anuncio
         setTimeout(() => {
             alert.style.opacity = '0';
-            alert.style.transform = 'translateY(-10px)'; // Efecto premium de irse hacia arriba
+            alert.style.transform = 'translateY(-10px)'; 
             
             // Esperamos 500ms a que termine la animación CSS para borrarlo del HTML
             setTimeout(() => {
@@ -316,7 +326,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 </script>
-
 
 <script src="../public/js/inventario.js?v=<?php echo time(); ?>"></script>
 

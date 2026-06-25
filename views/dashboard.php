@@ -1,7 +1,7 @@
 <?php 
-// ==========================================================================
-// 1. LÓGICA DE BACKEND (Consultas a la Base de Datos Corregidas)
-// ==========================================================================
+
+// LÓGICA DE BACKEND (Consultas a la Base de Datos Corregidas)
+
 require_once '../includes/header.php';
 require_once '../config/database.php';
 
@@ -145,7 +145,7 @@ function formatTimeAgo($datetime) {
                     <div class="p-4 text-muted text-center" style="padding: 2rem; text-align: center;">No hay actividad registrada.</div>
                 <?php else: foreach($feedLogs as $log): 
                     
-                    // Adaptamos las etiquetas a la nomenclatura real de tu BD
+                    
                     $typeClass = 'badge-consumable';
                     $typeLabel = 'MOVIMIENTO';
                     

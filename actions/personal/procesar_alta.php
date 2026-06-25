@@ -11,6 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $tipo_alta = $_POST['tipo_alta'] ?? 'EMPLEADO';
 $accion_form = $_POST['accion_form'] ?? 'NUEVO';
 $registro_id = $_POST['registro_id'] ?? null;
+$rol_actual = strtoupper(trim($_SESSION['role'] ?? 'ALMACENISTA'));
 
 try {
     $db = new Database();
@@ -34,7 +35,6 @@ try {
         }
 
     } elseif ($tipo_alta === 'CONTRATISTA') {
-        // 🛡️ REGLAS PARA PERSONAL EXTERNO
         $first_name = trim($_POST['c_first_name']);
         $paternal_last_name = trim($_POST['c_paternal_last_name']);
         $maternal_last_name = trim($_POST['c_maternal_last_name']);
@@ -53,11 +53,26 @@ try {
 
     } elseif ($tipo_alta === 'USUARIO') {
         $username = trim($_POST['username']);
-        
-        // 🛡️ Usamos ?? '' por si viene vacía durante una edición
-        $password = $_POST['password'] ?? ''; 
+        $password = $_POST['password'] ?? '';
         $role = $_POST['role'];
-        $status = ($_POST['status_usu'] === 'ACTIVO') ? 1 : 0;
+        
+        // 🛡️ REGLA: Si no es SUPER_ADMIN y trata de mandar un rol de SUPER_ADMIN por inyección de código, lo bloqueamos.
+        if ($rol_actual !== 'SUPER_ADMIN' && $role === 'SUPER_ADMIN') {
+            $_SESSION['mensaje_error'] = "Brecha de seguridad: No tienes permisos para crear Super Administradores.";
+            header("Location: ../../views/personal.php");
+            exit();
+        }
+
+        // 🛡️ REGLA DE BLOQUEO: Si nos enviaron el estatus (SUPER_ADMIN lo hace), lo usamos. 
+        // Si no (porque ADMIN lo tiene disabled), consultamos el viejo para no alterarlo por accidente.
+        $status = 1;
+        if (isset($_POST['status_usu'])) {
+            $status = ($_POST['status_usu'] === 'ACTIVO') ? 1 : 0;
+        } else if ($accion_form === 'EDITAR') {
+            $stmtStatus = $conn->prepare("SELECT is_active FROM users WHERE id = ?");
+            $stmtStatus->execute([$registro_id]);
+            $status = $stmtStatus->fetchColumn();
+        }
 
         if ($accion_form === 'NUEVO') {
             $hashed_password = password_hash($password, PASSWORD_BCRYPT);

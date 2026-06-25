@@ -9,7 +9,6 @@ try {
     $dbConfig = new Database();
     $conn = $dbConfig->getConnection();
     
-    // 🛡️ Agregamos los campos de nombre y apellidos de la tabla users
     $query = "
         SELECT 
             t.id AS transaction_id, 
@@ -135,7 +134,7 @@ function getDateBadge($expected_date) {
                         $notas_seguras = !empty($row->notes) ? $row->notes : 'Ninguna.';
                         $status_badge = getDateBadge($row->expected_return_date);
                         
-                        // 🛡️ Construimos el nombre completo del almacenista con los datos de la tabla users
+                        // Construimos el nombre completo del almacenista con los datos de la tabla users
                         if (!empty($row->admin_first)) {
                             $nombre_completo_admin = trim($row->admin_first . ' ' . $row->admin_paternal . ' ' . $row->admin_maternal);
                         } else {
