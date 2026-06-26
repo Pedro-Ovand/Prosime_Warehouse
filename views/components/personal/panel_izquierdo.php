@@ -122,6 +122,21 @@
                     <button type="button" class="btn_cancelar_edicion" onclick="cancelarEdicion()" style="display: none; background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.85rem; text-decoration: underline;">Cancelar Edición</button>
                 </div>
 
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;" class="mb-4">
+                    <div>
+                        <label for="u_first_name" class="font-medium">Nombre(s):</label>
+                        <input type="text" name="u_first_name" id="u_first_name" class="modern-input" required>
+                    </div>
+                    <div>
+                        <label for="u_paternal_last_name" class="font-medium">A. Paterno:</label>
+                        <input type="text" name="u_paternal_last_name" id="u_paternal_last_name" class="modern-input" required>
+                    </div>
+                    <div>
+                        <label for="u_maternal_last_name" class="font-medium">A. Materno:</label>
+                        <input type="text" name="u_maternal_last_name" id="u_maternal_last_name" class="modern-input">
+                    </div>
+                </div>
+
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-4">
                     <div>
                         <label for="username" class="font-medium">Usuario (Email):</label>

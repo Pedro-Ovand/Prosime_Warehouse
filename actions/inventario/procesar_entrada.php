@@ -69,6 +69,10 @@ try {
         $tipo = filter_input(INPUT_POST, 'nuevo_tipo', FILTER_SANITIZE_STRING);
         $unidad = filter_input(INPUT_POST, 'nueva_unidad', FILTER_SANITIZE_STRING);
         $minimo = filter_input(INPUT_POST, 'nuevo_minimo', FILTER_VALIDATE_FLOAT) ?: 0;
+        
+        // 🛡️ NUEVO CAMPO: ATRAPAMOS EL PRECIO UNITARIO
+        $precio = filter_input(INPUT_POST, 'nuevo_precio', FILTER_VALIDATE_FLOAT) ?: 0.00;
+        
         $ubicacion = isset($_POST['nueva_ubicacion']) ? htmlspecialchars(trim($_POST['nueva_ubicacion'])) : '';
 
         if (empty($sku) || empty($descripcion) || empty($tipo) || empty($unidad)) {
@@ -79,12 +83,12 @@ try {
             throw new Exception("El stock inicial de un nuevo material no puede ser negativo.");
         }
 
-        // Insertamos el nuevo artículo con el stock inicial proporcionado
+        // 🛡️ MODIFICACIÓN: Insertamos el nuevo artículo incluyendo el unit_price
         $stmtInsertItem = $conn->prepare("
-            INSERT INTO items (sku, description, type, unit_of_measure, current_stock, minimum_stock, location) 
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO items (sku, description, type, unit_of_measure, unit_price, current_stock, minimum_stock, location) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         ");
-        $stmtInsertItem->execute([$sku, $descripcion, $tipo, $unidad, $cantidad_ingreso, $minimo, $ubicacion]);
+        $stmtInsertItem->execute([$sku, $descripcion, $tipo, $unidad, $precio, $cantidad_ingreso, $minimo, $ubicacion]);
         
         $item_id_final = $conn->lastInsertId();
     }

@@ -118,7 +118,6 @@
                         if($usu->role === 'VISUALIZADOR') $rolColor = 'color: #16a34a;';
                         
                         // 🛡️ Lógica de Permisos de Edición
-                        // Un ADMIN no puede editar a un SUPER_ADMIN.
                         $puedeEditar = true;
                         if ($rol_actual !== 'SUPER_ADMIN' && $usu->role === 'SUPER_ADMIN') {
                             $puedeEditar = false;
@@ -127,8 +126,11 @@
                         <tr class="fila-directorio" data-status="<?= $isActivo ? 'ACTIVO' : 'INACTIVO' ?>" style="<?= !$isActivo ? 'display: none;' : '' ?>">
                             <td>
                                 <div class="searchable-text" style="font-weight: 600; <?= !$isActivo ? 'color: #9ca3af; text-decoration: line-through;' : '' ?>">
+                                    <?= htmlspecialchars(($usu->first_name ?? '') . ' ' . ($usu->paternal_last_name ?? '') . ' ' . ($usu->maternal_last_name ?? '')) ?: 'Usuario sin nombre' ?>
+                                </div>
+                                <div class="text-muted searchable-text" style="font-size: 0.8rem;">
                                     <?= htmlspecialchars($usu->username) ?>
-                                    <?= !$isActivo ? ' <span style="color:#ef4444; font-size: 0.75rem;">(BLOQUEADO)</span>' : '' ?>
+                                    <?= !$isActivo ? ' <span style="color:#ef4444; font-weight:bold;">(BLOQUEADO)</span>' : '' ?>
                                 </div>
                             </td>
                             <td>
@@ -137,7 +139,15 @@
                                     
                                     <?php if($puedeEditar): ?>
                                         <button type="button" class="btn-icon btn-edit <?= ($rol_actual !== 'ADMIN' && $rol_actual !== 'SUPER_ADMIN') ? 'btn-locked' : '' ?>" title="Editar / Bloquear Acceso"
-                                            onclick="prepararEdicionUsuario('<?= $usu->id ?>', '<?= htmlspecialchars(addslashes($usu->username)) ?>', '<?= $usu->role ?>', '<?= $isActivo ? 'ACTIVO' : 'INACTIVO' ?>')">
+                                            onclick="prepararEdicionUsuario(
+                                                '<?= $usu->id ?>', 
+                                                '<?= htmlspecialchars(addslashes($usu->first_name ?? '')) ?>', 
+                                                '<?= htmlspecialchars(addslashes($usu->paternal_last_name ?? '')) ?>', 
+                                                '<?= htmlspecialchars(addslashes($usu->maternal_last_name ?? '')) ?>', 
+                                                '<?= htmlspecialchars(addslashes($usu->username)) ?>', 
+                                                '<?= $usu->role ?>', 
+                                                '<?= $isActivo ? 'ACTIVO' : 'INACTIVO' ?>'
+                                            )">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
                                         </button>
                                     <?php else: ?>

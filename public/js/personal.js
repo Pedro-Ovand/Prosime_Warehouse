@@ -1,4 +1,4 @@
-// 🛡️ Función para jalar los datos del contratista y mandarlos al formulario de edición
+// Función para jalar los datos del contratista y mandarlos al formulario de edición
 function prepararEdicionContratista(id, firstName, paternal, maternal, companyName, status) {
     // 1. Cambiamos de pestaña al formulario de Contratista
     switchTab('CONTRATISTA');
@@ -50,9 +50,10 @@ function cancelarEdicion() {
 }
 
 // Función para jalar los datos del USUARIO al formulario de edición
-function prepararEdicionUsuario(id, username, role, status) {
+function prepararEdicionUsuario(id, firstName, paternal, maternal, username, role, status) {
     // 1. Cambiamos de pestaña al formulario de Usuario
     switchTab('USUARIO');
+
     
     // Marcar el botón de radio visualmente
     document.getElementById('tab_usuario_radio').checked = true;
@@ -63,6 +64,9 @@ function prepararEdicionUsuario(id, username, role, status) {
     document.getElementById('titulo_form_usuario').textContent = "Modificar Usuario de Sistema";
 
     // 3. Inyectamos los datos en las cajas de texto
+    document.getElementById('u_first_name').value = firstName;
+    document.getElementById('u_paternal_last_name').value = paternal;
+    document.getElementById('u_maternal_last_name').value = maternal;
     document.getElementById('username').value = username;
     document.getElementById('role').value = role;
     document.getElementById('status_usu').value = status;

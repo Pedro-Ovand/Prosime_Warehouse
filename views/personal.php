@@ -11,7 +11,7 @@ if ($rol_actual === 'VISUALIZADOR') {
 }
 
 
-// 🛡️ CORRECCIÓN DE DIRECTORIOS: Como estamos en views/personal.php, solo subimos un nivel (../)
+// CORRECCIÓN DE DIRECTORIOS: Como estamos en views/personal.php, solo subimos un nivel (../)
 require_once '../includes/header.php'; 
 require_once '../config/database.php'; 
 
@@ -36,7 +36,7 @@ try {
     $stmtEmp = $conn->query("SELECT id, first_name, paternal_last_name, maternal_last_name, position, COALESCE(is_active, 1) as is_active FROM employees ORDER BY first_name ASC");
     $empleados = $stmtEmp->fetchAll(PDO::FETCH_OBJ);
 
-    $stmtUsu = $conn->query("SELECT id, email AS username, role, COALESCE(is_active, 1) as is_active FROM users ORDER BY email ASC");
+    $stmtUsu = $conn->query("SELECT id, first_name, paternal_last_name, maternal_last_name, email AS username, role, COALESCE(is_active, 1) as is_active FROM users ORDER BY email ASC");
     $usuarios = $stmtUsu->fetchAll(PDO::FETCH_OBJ);
 
     $stmtCon = $conn->query("SELECT id, first_name, paternal_last_name, maternal_last_name, company_name, COALESCE(is_active, 1) as is_active FROM contractors ORDER BY first_name ASC");

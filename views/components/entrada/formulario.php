@@ -56,11 +56,17 @@
             </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;" class="mb-4">
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem;" class="mb-4">
             <div>
-                <label for="nuevo_minimo" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Alerta de Stock Mínimo:</label>
+                <label for="nuevo_minimo" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Alerta Stock Mínimo:</label>
                 <input type="number" name="nuevo_minimo" id="nuevo_minimo" class="modern-input" value="1" min="0" step="0.01" style="padding: 0.75rem 1rem;">
             </div>
+            
+            <div>
+                <label for="nuevo_precio" class="font-medium" style="display: block; margin-bottom: 0.5rem; ">Precio Unit. ($):</label>
+                <input type="number" name="nuevo_precio" id="nuevo_precio" class="modern-input" placeholder="0.00" min="0" step="0.01" style="padding: 0.75rem 1rem; border-color: rgba(5, 150, 105, 0.3);">
+            </div>
+
             <div>
                 <label for="nueva_ubicacion" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Ubicación Física:</label>
                 <input type="text" name="nueva_ubicacion" id="nueva_ubicacion" class="modern-input" placeholder="Ej. Estante A-3" style="padding: 0.75rem 1rem;">
