@@ -62,7 +62,7 @@ try {
 
     // 5. Éxito: Redirigir
     $_SESSION['mensaje_exito'] = "Herramienta(s) devuelta(s) y stock actualizado.";
-    header("Location: ../../views/dashboard.php");
+    header("Location: ../../views/devolver.php");
     exit();
 
 } catch (Exception $e) {

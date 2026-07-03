@@ -1,5 +1,5 @@
 /**
- * Lógica del Modal Informativo en Devolver.php
+ * Lógica del Modal Informativo en Devolver.php con Soporte de UoM
  */
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -19,15 +19,17 @@ document.addEventListener('DOMContentLoaded', function() {
             const desc = this.getAttribute('data-desc');
             const emp = this.getAttribute('data-emp');
             const qty = this.getAttribute('data-qty');
+            const uom = this.getAttribute('data-uom'); // 🛡️ Leemos la unidad de medida (PZA, KG, MTS, etc.)
             const dateOut = this.getAttribute('data-out');
             const dateIn = this.getAttribute('data-in');
             const proj = this.getAttribute('data-proj');
             const notes = this.getAttribute('data-notes');
             const badgeHtml = this.getAttribute('data-badge');
-            const admin = this.getAttribute('data-admin'); // 🛡️ Leemos el nombre del almacenista
+            const admin = this.getAttribute('data-admin'); 
 
-            // 4. Se los pasamos a la función que dibuja el modal
-            abrirModalInfo(sku, desc, emp, qty, dateOut, dateIn, proj, notes, badgeHtml, admin);
+            // 4. Se los pasamos a la función de renderizado combinando la cantidad con su medida
+            const cantidadConMedida = qty + " " + uom;
+            abrirModalInfo(sku, desc, emp, cantidadConMedida, dateOut, dateIn, proj, notes, badgeHtml, admin);
         });
     });
 });
@@ -40,12 +42,10 @@ function abrirModalInfo(sku, description, employee, quantity, dateOut, dateIn, p
     document.getElementById('info_modal_sku_subtitle').textContent = sku;
     document.getElementById('info_modal_description').textContent = description;
     document.getElementById('info_modal_employee').textContent = employee;
-    document.getElementById('info_modal_quantity').textContent = quantity;
+    document.getElementById('info_modal_quantity').textContent = quantity; // Muestra "X PZA" de forma vistosa
     document.getElementById('info_modal_date_out').textContent = dateOut;
     document.getElementById('info_modal_date_in').textContent = dateIn;
     document.getElementById('info_modal_project').textContent = project;
-    
-    // 🛡️ Inyectamos el nombre del almacenista
     document.getElementById('info_modal_admin').textContent = admin;
     
     const notesEl = document.getElementById('info_modal_notes');

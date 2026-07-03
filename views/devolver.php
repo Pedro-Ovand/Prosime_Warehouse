@@ -1,9 +1,10 @@
 <?php 
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 require_once '../includes/header.php'; 
 require_once '../config/database.php';
 
 // ==========================================================================
-// 1. BACKEND: Cargar Herramientas en Campo (Retenidas)
+// 1. BACKEND: Cargar Herramientas en Campo (Retenidas) con su Unidad de Medida
 // ==========================================================================
 try {
     $dbConfig = new Database();
@@ -19,6 +20,7 @@ try {
             i.id AS item_id, 
             i.sku, 
             i.description,
+            i.unit_of_measure, -- Traemos la unidad de medida desde el catálogo maestro
             e.id AS employee_id, 
             e.first_name, 
             e.paternal_last_name,
@@ -44,7 +46,6 @@ try {
     $error_db = "Error de BD: " . $e->getMessage();
 }
 
-// Función helper para alertas visuales de fecha
 function getDateBadge($expected_date) {
     if (!$expected_date) return '<span class="text-muted">Sin fecha</span>';
     
@@ -69,7 +70,6 @@ function getDateBadge($expected_date) {
     <div class="metric-card" style="margin: 1rem auto;">
         
         <div class="text-center" style="margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border-color);">
-            
             <div style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; background-color: rgba(46, 49, 146, 0.08); color: var(--prosime-blue); border-radius: 16px; margin-bottom: 1rem;">
                 <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -77,13 +77,12 @@ function getDateBadge($expected_date) {
                     <line x1="12" x2="12" y1="15" y2="3"/>
                 </svg>
             </div>
-            
             <h1 class="apple-display-lg" style="margin-bottom: 0.5rem; font-size: 28px;">Retorno de Herramientas</h1>
-            <p class="text-muted" style="margin: 0; font-size: 15px;">Gestión de activos físicos actualmente en campo.</p>
+            <p class="text-muted" style="margin: 0; font-size: 15px;">Gestión de activos físicos actualmente en frentes de trabajo.</p>
         </div>
 
     <?php if(isset($error_db)): ?>
-        <div style="background: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+        <div style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
             <?= htmlspecialchars($error_db) ?>
         </div>
     <?php endif; ?>
@@ -114,18 +113,17 @@ function getDateBadge($expected_date) {
                         <th>Prestado el</th>
                         <th>Entrega esperada el</th>
                         <th>Estatus</th>
-                        <th style="text-align: right;">Devolver</th>
+                        <th style="text-align: right; width: 280px;">Acción de Retorno</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if(empty($pendientes)): ?>
                         <tr>
-                            <td colspan="7" class="text-center text-muted" style="padding: 3rem;">
+                            <td colspan="7" class="text-center text-muted" style="padding: 3rem; font-style: italic;">
                                 No hay herramientas prestadas en este momento.
                             </td>
                         </tr>
                     <?php else: foreach($pendientes as $row): 
-                        // Formateo de fechas
                         $fecha_prestamo = date('d M Y, H:i', strtotime($row->transaction_date));
                         $fecha_devolucion = !empty($row->expected_return_date) 
                             ? date('d M Y, H:i', strtotime($row->expected_return_date)) 
@@ -134,7 +132,6 @@ function getDateBadge($expected_date) {
                         $notas_seguras = !empty($row->notes) ? $row->notes : 'Ninguna.';
                         $status_badge = getDateBadge($row->expected_return_date);
                         
-                        // Construimos el nombre completo del almacenista con los datos de la tabla users
                         if (!empty($row->admin_first)) {
                             $nombre_completo_admin = trim($row->admin_first . ' ' . $row->admin_paternal . ' ' . $row->admin_maternal);
                         } else {
@@ -147,7 +144,8 @@ function getDateBadge($expected_date) {
                             data-sku="<?= htmlspecialchars($row->sku, ENT_QUOTES, 'UTF-8') ?>"
                             data-desc="<?= htmlspecialchars($row->description, ENT_QUOTES, 'UTF-8') ?>"
                             data-emp="<?= htmlspecialchars($row->first_name . ' ' . $row->paternal_last_name, ENT_QUOTES, 'UTF-8') ?>"
-                            data-qty="<?= htmlspecialchars($row->quantity, ENT_QUOTES, 'UTF-8') ?>"
+                            data-qty="<?= (float)$row->quantity ?>"
+                            data-uom="<?= htmlspecialchars($row->unit_of_measure, ENT_QUOTES, 'UTF-8') ?>"
                             data-out="<?= htmlspecialchars($fecha_prestamo, ENT_QUOTES, 'UTF-8') ?>"
                             data-in="<?= htmlspecialchars($fecha_devolucion, ENT_QUOTES, 'UTF-8') ?>"
                             data-proj="<?= htmlspecialchars($row->project_name ?: 'N/A', ENT_QUOTES, 'UTF-8') ?>"
@@ -161,7 +159,7 @@ function getDateBadge($expected_date) {
                             <td>
                                 <div class="flex-align-center gap-2">
                                     <span class="badge-sku"><?= htmlspecialchars($row->sku) ?></span>
-                                    <span style="max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="<?= htmlspecialchars($row->description) ?>">
+                                    <span style="max-width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="<?= htmlspecialchars($row->description) ?>">
                                         <?= htmlspecialchars($row->description) ?>
                                     </span>
                                 </div>
@@ -173,20 +171,38 @@ function getDateBadge($expected_date) {
                             </td>
                             <td><?= $status_badge ?></td>
                             
+                            <!-- DISEÑO AVANZADO DE CELDA DE ACCIÓN -->
                             <td style="text-align: right;" class="celda-accion">
-                                <form action="../actions/despachos/procesar_devolucion.php" method="POST" style="display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem;">
+                                <form action="../actions/despachos/procesar_devolucion.php" method="POST" style="display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem;" class="no-modal-trigger">
                                     
                                     <input type="hidden" name="transaction_id" value="<?= $row->transaction_id ?>">
                                     <input type="hidden" name="item_id" value="<?= $row->item_id ?>">
                                     <input type="hidden" name="employee_id" value="<?= $row->employee_id ?>">
                                     
-                                    <input type="number" name="cantidad_devuelta" class="modern-input no-modal-trigger" 
-                                    value="" placeholder="0" min="0.01" step="any" max="<?= $row->quantity ?>" 
-                                    style="width: 70px; padding: 0.4rem; border-radius: 6px; text-align: center; color: var(--text-main);" 
-                                    title="Cantidad a devolver" required>
-                                    <span class="text-muted" style="font-size: 0.8rem;">/ <?= $row->quantity ?></span>
+                                    <!-- NUEVO DISEÑO MÁS CLARO PARA LA LECTURA DEL TOTAL -->
+                                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                        
+                                        <!-- Texto descriptivo más grande y visible -->
+                                        <div style="display: flex; flex-direction: column; align-items: flex-end; justify-content: center; margin-right: 0.25rem;">
+                                            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Prestadas:</span>
+                                            <span style="font-size: 0.95rem; font-weight: bold; color: var(--prosime-blue);"><?= (float)$row->quantity ?></span>
+                                        </div>
+                                        
+                                        <!-- Caja de entrada y Unidad de medida -->
+                                        <div style="display: flex; align-items: center; gap: 0.4rem; background: rgba(100, 116, 139, 0.05); padding: 0.25rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                                            <input type="number" name="cantidad_devuelta" class="modern-input no-modal-trigger" 
+                                            value="<?= (float)$row->quantity ?>" placeholder="0" min="0.01" step="any" max="<?= $row->quantity ?>" 
+                                            style="width: 75px; padding: 0.4rem; border-radius: 6px; text-align: center; font-weight: bold; color: var(--text-main); height: 34px; border: none; box-shadow: none;" 
+                                            title="Cantidad a recibir" required>
+                                            
+                                            <span style="font-weight: 700; font-size: 0.75rem; color: var(--text-muted); padding: 0.25rem 0.5rem; text-transform: uppercase; min-width: 45px; text-align: center;">
+                                                <?= htmlspecialchars($row->unit_of_measure) ?>
+                                            </span>
+                                        </div>
+                                        
+                                    </div>
                                     
-                                    <button type="submit" class="badge-type badge-return no-modal-trigger" style="cursor: pointer; padding: 0.5rem 1rem; margin-left: 0.5rem; border: none; font-weight: bold;">
+                                    <button type="submit" class="no-modal-trigger" style="cursor: pointer; padding: 0 1rem; border: none; font-weight: 600; font-size: 0.9rem; background-color: var(--color-success); color: white; border-radius: 8px; height: 42px; transition: filter 0.2s; box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);" onmouseover="this.style.filter='brightness(1.08)'" onmouseout="this.style.filter='none'">
                                         Recibir
                                     </button>
                                 </form>
@@ -213,12 +229,11 @@ function getDateBadge($expected_date) {
                 </div>
             </div>
             <button onclick="cerrarModalInfo()" style="background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 0.5rem; border-radius: 50%; transition: background 0.2s;" onmouseover="this.style.background='rgba(0,0,0,0.05)'" onmouseout="this.style.background='none'">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" x2="6" y1="18" y2="18"/></svg>
             </button>
         </div>
 
         <div style="display: flex; flex: 1; overflow-y: auto;">
-            
             <div style="width: 35%; background: rgba(0,0,0,0.02); border-right: 1px solid var(--border-color); padding: 2rem; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1rem;">
                 <div style="width: 100%; aspect-ratio: 1/1; background: var(--bg-body); border: 2px dashed var(--border-color); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); position: relative; overflow: hidden;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 0.5rem; opacity: 0.5;"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
@@ -232,7 +247,6 @@ function getDateBadge($expected_date) {
             </div>
 
             <div style="flex: 1; padding: 2rem;">
-                
                 <div style="margin-bottom: 1.5rem;">
                     <label class="font-medium" style="display: block; margin-bottom: 0.2rem; font-size: 0.85rem; color: var(--text-muted);">Descripción Completa</label>
                     <p id="info_modal_description" style="margin: 0; font-size: 1.05rem; font-weight: 500; color: var(--text-main);">---</p>
@@ -245,7 +259,7 @@ function getDateBadge($expected_date) {
                     </div>
                     <div>
                         <label class="font-medium" style="display: block; margin-bottom: 0.2rem; font-size: 0.85rem; color: var(--text-muted);">Cantidad Prestada</label>
-                        <p id="info_modal_quantity" style="margin: 0; font-weight: 600; color: var(--text-main); font-size: 1.1rem;">---</p>
+                        <p id="info_modal_quantity" style="margin: 0; font-weight: bold; color: var(--text-main); font-size: 1.25rem; letter-spacing: -0.5px;">---</p>
                     </div>
                 </div>
 
@@ -278,7 +292,6 @@ function getDateBadge($expected_date) {
                     <label class="font-medium" style="display: block; margin-bottom: 0.2rem; font-size: 0.85rem; color: var(--text-muted);">Observaciones de Salida</label>
                     <div id="info_modal_notes" style="margin: 0; color: var(--text-main); background: rgba(245, 158, 11, 0.05); padding: 0.75rem; border-radius: 6px; border: 1px dashed rgba(245, 158, 11, 0.3); font-style: italic; min-height: 60px;">---</div>
                 </div>
-
             </div>
         </div>
         
@@ -287,7 +300,6 @@ function getDateBadge($expected_date) {
                 Cerrar Ventana
             </button>
         </div>
-
     </div>
 </div>
 
@@ -299,5 +311,4 @@ function getDateBadge($expected_date) {
 </style>
 
 <script src="../public/js/devolver.js?v=<?php echo time(); ?>"></script>
-
 <?php include_once '../includes/footer.php'; ?>
