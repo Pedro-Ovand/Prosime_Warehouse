@@ -222,7 +222,7 @@ document.getElementById('formVentanilla').addEventListener('submit', async funct
         }
 
         if (result.success === true) {
-            window.location.href = '../views/dashboard.php';
+            window.location.href = '../views/ventanilla.php';
         } else {
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalBtnHtml;
@@ -230,12 +230,12 @@ document.getElementById('formVentanilla').addEventListener('submit', async funct
             if (result.error_type === 'STOCK_INSUFFICIENT') {
                 mostrarModalStock(result.requested, result.available);
             } else {
-                alert('⚠️ Error en el servidor: ' + result.message);
+                alert('Error en el servidor: ' + result.message);
             }
         }
     } catch (error) {
         console.error("Error al procesar la salida:", error);
-        alert('⚠️ Error crítico: ' + error.message);
+        alert('Error crítico: ' + error.message);
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalBtnHtml;
     }

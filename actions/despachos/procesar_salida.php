@@ -21,7 +21,10 @@ $tipo_operacion = isset($_POST['tipo_operacion']) ? htmlspecialchars(trim($_POST
 $employee_id = filter_input(INPUT_POST, 'employee_id', FILTER_VALIDATE_INT);
 $item_id = filter_input(INPUT_POST, 'item_id', FILTER_VALIDATE_INT);
 $cantidad = filter_input(INPUT_POST, 'cantidad', FILTER_VALIDATE_INT) ?: 1;
-$proyecto_id = filter_input(INPUT_POST, 'proyecto_id', FILTER_VALIDATE_INT);
+
+// 🛡️ MODIFICACIÓN APLICADA: Atrapamos el proyecto. Si está vacío, lo forzamos estrictamente a NULL
+$proyecto_id = !empty($_POST['proyecto_id']) ? filter_input(INPUT_POST, 'proyecto_id', FILTER_VALIDATE_INT) : null;
+
 $notas = isset($_POST['notas']) ? htmlspecialchars(trim($_POST['notas'])) : '';
 
 // 🛡️ SEGURIDAD EXTRA: Si es consumible, forzamos la fecha a NULL aunque el HTML envíe algo

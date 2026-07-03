@@ -1,7 +1,5 @@
 <?php 
 
-// LÓGICA DE BACKEND (Consultas a la Base de Datos Corregidas)
-
 require_once '../includes/header.php';
 require_once '../config/database.php';
 

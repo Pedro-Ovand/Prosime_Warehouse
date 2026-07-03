@@ -3,8 +3,6 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 $rol_actual = strtoupper(trim($_SESSION['role'] ?? 'ALMACENISTA'));
 
-// 🛡️ REGLA MAESTRA DE SEGURIDAD (ANTES DE CARGAR EL HEADER): 
-// Si es VISUALIZADOR, lo rebotamos inmediatamente al dashboard
 if ($rol_actual === 'VISUALIZADOR') {
     $_SESSION['mensaje_error'] = "Acceso Denegado: Tu rol de Visualizador no permite ingresar mercancía al sistema.";
     header("Location: dashboard.php");

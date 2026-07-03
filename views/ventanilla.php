@@ -99,9 +99,9 @@ try {
                     <input type="number" name="cantidad" id="cantidad" class="modern-input" placeholder="Ej. 1" min="1" required style="padding: 0.75rem 1rem;">
                 </div>
                 <div>
-                    <label for="proyecto" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Proyecto / Destino:</label>
-                    <select name="proyecto_id" id="proyecto" class="modern-input" required style="padding: 0.75rem 1rem; color: #9ca3af;" onchange="this.style.color = this.value === '' ? '#9ca3af' : 'var(--text-main)'">
-                        <option value="" style="color: #9ca3af;">Seleccione un proyecto...</option>
+                    <label for="proyecto" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Proyecto / Destino (Opcional):</label>
+                    <select name="proyecto_id" id="proyecto" class="modern-input text-placeholder" style="padding: 0.75rem 1rem;" onchange="this.classList.toggle('text-placeholder', this.value === '')">
+                        <option value="" style="color: #9ca3af;">Ninguno / Uso Interno...</option>
                         <?php foreach ($proyectos as $proyecto): ?>
                             <option value="<?= htmlspecialchars($proyecto->id) ?>" style="color: var(--text-main);">
                                 <?= htmlspecialchars($proyecto->name) ?>
@@ -118,7 +118,7 @@ try {
                         Fecha esperada de devolución:
                     </span>
                 </label>
-                <input type="datetime-local" name="expected_return_date" id="fecha_esperada" class="modern-input" style="padding: 0.75rem 1rem;">
+                <input type="datetime-local" name="expected_return_date" id="fecha_esperada" class="modern-input text-placeholder" style="padding: 0.75rem 1rem;" onchange="this.classList.toggle('text-placeholder', this.value === '')">
             </div>
 
             <div class="form-group mb-4">
@@ -127,7 +127,7 @@ try {
             </div>
 
             <div style="display: flex; justify-content: flex-end; align-items: center; gap: 1rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
-                <button type="reset" class="btn-apple-secondary" onclick="resetHiddenFields()">
+                <button type="reset" class="btn-apple-secondary" onclick="resetHiddenFields(); setTimeout(() => { document.getElementById('proyecto').classList.add('text-placeholder'); document.getElementById('fecha_esperada').classList.add('text-placeholder'); }, 10);">
                     Limpiar
                 </button>
                 <button type="submit" class="btn-apple-pill">
@@ -155,6 +155,11 @@ try {
 </div>
 <style>
     @keyframes modalPulse { 0% { opacity: 0; transform: scale(0.9); } 50% { transform: scale(1.02); } 100% { opacity: 1; transform: scale(1); } }
+    
+    /* Nueva regla: Fuerza el color gris para campos opcionales que están vacíos */
+    input.text-placeholder, select.text-placeholder {
+        color: #9ca3af !important;
+    }
 </style>
 
 <script src="../public/js/ventanilla.js?v=<?php echo time(); ?>"></script>
