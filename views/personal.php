@@ -64,7 +64,7 @@ try {
         </div>
     <?php endif; ?>
 
-    <div class="command-deck-container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start;">
+    <div class="command-deck-container grid-two-col">
         
         <?php include 'components/personal/panel_izquierdo.php'; ?>
         <?php include 'components/personal/panel_derecho.php'; ?>

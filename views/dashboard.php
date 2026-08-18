@@ -69,11 +69,11 @@ function formatTimeAgo($datetime) {
 }
 ?>
 
-<div class="command-deck-container" style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; padding: 1.5rem;">
+<div class="grid-dashboard">
     
     <div class="left-panel">
         
-        <div class="metric-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem;">
+        <div class="metric-grid" style="margin-bottom: 2rem;">
             <div class="metric-card" style="padding: 1.5rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px;">
                 <span class="metric-label" style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 0.5rem; font-weight: 600;">EN CAMPO (RETENIDAS)</span>
                 <span class="metric-value text-warning" style="font-size: 2.5rem; font-weight: bold; color: #1e3a8a;"><?= htmlspecialchars($herramientasRetenidas) ?></span>
@@ -103,6 +103,7 @@ function formatTimeAgo($datetime) {
                     Alerta de Reabastecimiento
                 </h3>
             </div>
+            <div class="table-responsive">
             <table class="modern-table" style="width: 100%; border-collapse: collapse;">
                 <thead>
                     <tr style="text-align: left; border-bottom: 1px solid var(--border-color);">
@@ -125,6 +126,7 @@ function formatTimeAgo($datetime) {
                     <?php endforeach; endif; ?>
                 </tbody>
             </table>
+            </div><!-- /.table-responsive -->
         </div>
     </div>
 

@@ -38,8 +38,16 @@ $rol_color = ($rol_raw === 'ADMIN') ? 'var(--color-danger, #ef4444)' : 'var(--te
 
 <header class="top-navbar">
     <div class="nav-left">
+        <!-- Botón hamburguesa: solo visible en < 1024px mediante CSS -->
+        <button id="menu-toggle" class="hamburger-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-nav-panel">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>
+            </svg>
+        </button>
+
         <img src="../public/assets/logo_prosime.png" alt="Prosime Logo" class="logo_prosime">
 
+        <!-- Navegación horizontal con Glider — solo visible en desktop (≥ 1024px) -->
         <nav class="nav-links">
             <a href="dashboard.php" class="nav-item <?= ($current_page == 'dashboard.php') ? 'active' : '' ?>">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -92,13 +100,13 @@ $rol_color = ($rol_raw === 'ADMIN') ? 'var(--color-danger, #ef4444)' : 'var(--te
         </nav>
     </div>
 
-    <div class="nav-right" style="display: flex; align-items: center; gap: 1.5rem;">
+    <div class="nav-right">
 
-        <div style="display: flex; align-items: center; gap: 0.75rem; border-right: 1px solid var(--border-color); padding-right: 1.5rem; background: rgba(0, 0, 0, 0.02); border-radius: 8px; padding: 0.25rem 1rem; width: max-content; overflow: hidden; position: relative;">
-            
-            <div class="user-greeting-wrapper" style="position: relative; height: 32px; display: flex; flex-direction: column; justify-content: center; min-width: 140px;">
+        <!-- Bloque de usuario: oculto en móvil mediante CSS (.nav-user-block) -->
+        <div class="nav-user-block">
+            <div class="user-greeting-wrapper">
                 
-                <div class="greeting-text" style="position: absolute; width: 100%; text-align: center;">
+                <div class="greeting-text">
                     ¡Bienvenido! 
                 </div>
 
@@ -110,34 +118,115 @@ $rol_color = ($rol_raw === 'ADMIN') ? 'var(--color-danger, #ef4444)' : 'var(--te
             </div>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 1rem;">
+        <!-- Botones de acción: siempre visibles -->
+        <div class="nav-actions">
             <button id="theme-toggle" class="theme-toggle" aria-label="Cambiar tema">
                 <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
                 <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
             </button>
 
-            <a href="../actions/auth/logout.php" class="btn-logout" style="text-decoration: none; display: flex; align-items: center; gap: 0.5rem; color: #ef4444; font-weight: 500; cursor: pointer;">
+            <a href="../actions/auth/logout.php" class="btn-logout">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                     <polyline points="16 17 21 12 16 7"></polyline>
                     <line x1="21" y1="12" x2="9" y2="12"></line>
                 </svg>
-                Salir
+                <span class="logout-label">Salir</span>
             </a>
         </div>
     </div>
 </header>
 
+<!-- =====================================================================
+     PANEL DE NAVEGACIÓN MOBILE (dropdown debajo del navbar)
+     Solo se muestra en pantallas < 1024px. El JS lo gestiona.
+     ===================================================================== -->
+<nav class="mobile-nav-panel" id="mobile-nav-panel" aria-label="Navegación móvil">
+
+    <a href="dashboard.php" class="nav-item-mobile <?= ($current_page == 'dashboard.php') ? 'active' : '' ?>">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>
+        </svg>
+        Panel de Control
+    </a>
+
+    <a href="ventanilla.php" class="nav-item-mobile <?= ($current_page == 'ventanilla.php') ? 'active' : '' ?>">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>
+        </svg>
+        Prestar
+    </a>
+
+    <a href="devolver.php" class="nav-item-mobile <?= ($current_page == 'devolver.php') ? 'active' : '' ?>">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+        </svg>
+        Devolver
+    </a>
+
+    <a href="entrada.php" class="nav-item-mobile <?= ($current_page == 'entrada.php') ? 'active' : '' ?>">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>
+        </svg>
+        Entrada Stock
+    </a>
+
+    <a href="inventario.php" class="nav-item-mobile <?= ($current_page == 'inventario.php') ? 'active' : '' ?>">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>
+        </svg>
+        Inventario
+    </a>
+
+    <a href="personal.php" class="nav-item-mobile <?= ($current_page == 'personal.php') ? 'active' : '' ?>">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        Personal
+    </a>
+
+    <a href="proyectos.php" class="nav-item-mobile <?= ($current_page == 'proyectos.php') ? 'active' : '' ?>">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        Proyectos
+    </a>
+
+    <div class="mobile-nav-divider"></div>
+
+    <!-- Info del usuario en el panel mobile -->
+    <div style="padding: 0.5rem 1rem; display: flex; align-items: center; gap: 0.75rem;">
+        <div style="width: 36px; height: 36px; border-radius: 50%; background: rgba(46,49,146,0.1); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--color-prosime-blue, #2e3192); font-size: 0.9rem; flex-shrink: 0;">
+            <?= mb_strtoupper(mb_substr($nombre_usuario, 0, 1, 'UTF-8'), 'UTF-8') ?>
+        </div>
+        <div style="display: flex; flex-direction: column; line-height: 1.3;">
+            <span style="font-weight: 600; font-size: 0.9rem; color: var(--text-main);"><?= $nombre_usuario ?></span>
+            <span style="font-size: 0.75rem; font-weight: 500; color: <?= $rol_color ?>;"><?= $rol_formateado ?></span>
+        </div>
+    </div>
+
+    <a href="../actions/auth/logout.php" class="btn-logout-mobile">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+        Cerrar sesión
+    </a>
+
+</nav>
+
 <style>
     /* El texto de "Bienvenido" personalizado */
     .greeting-text {
-        color: #f59e0b; /* Color Ámbar / Naranja Industrial */
-        font-size: 1rem; /* Un poco más grande */
-        font-weight: 700; /* Más negrita (Bold completo) */
-        letter-spacing: -0.2px; /* Espaciado de letras estilo Apple */
-        text-shadow: 0 1px 2px rgba(0,0,0,0.05); /* Sutil sombra para que resalte */
-        
-        /* Mantenemos tu animación intacta */
+        position: absolute; /* Evita que empuje el layout mientras anima */
+        width: 100%;
+        text-align: center;
+        color: #f59e0b;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: -0.2px;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.05);
         animation: slideUpFadeOut 0.6s cubic-bezier(0.16, 1, 0.3, 1) 1.2s forwards;
     }
 

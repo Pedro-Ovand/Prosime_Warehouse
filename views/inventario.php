@@ -90,8 +90,8 @@ function determinarAlertaStock($current, $min) {
     </div>
 
     <div class="metric-card">
-        <div style="overflow-x: auto;">
-            <table class="modern-table" id="tablaInventario">
+        <div class="table-responsive">
+            <table class="modern-table card-table" id="tablaInventario">
                 <thead>
                     <tr>
                         <th style="width: 130px;">CATEGORÍA</th>
@@ -120,26 +120,26 @@ function determinarAlertaStock($current, $min) {
                         $clase_filtro = $is_consumible ? 'filter-consumible' : 'filter-activo';
                     ?>
                         <tr class="item-row <?= $clase_filtro ?>">
-                            <td><span class="v0-badge-category"><?= $categoria_texto ?></span></td>
-                            <td><span class="badge-sku"><?= htmlspecialchars($item->sku, ENT_QUOTES, 'UTF-8') ?></span></td>
-                            <td class="font-medium"><?= htmlspecialchars($item->description, ENT_QUOTES, 'UTF-8') ?></td>
-                            <td class="text-muted" style="font-size: 0.85rem;"><?= htmlspecialchars($item->location ?: 'Sin asignar', ENT_QUOTES, 'UTF-8') ?></td>
-                            <td style="text-align: center; color: var(--text-muted);"><?= (int)$item->minimum_stock ?></td>
-                            <td style="text-align: center; font-size: 1rem;">
+                            <td data-label="Categoría"><span class="v0-badge-category"><?= $categoria_texto ?></span></td>
+                            <td data-label="SKU"><span class="badge-sku"><?= htmlspecialchars($item->sku, ENT_QUOTES, 'UTF-8') ?></span></td>
+                            <td data-label="Descripción" class="font-medium"><?= htmlspecialchars($item->description, ENT_QUOTES, 'UTF-8') ?></td>
+                            <td data-label="Ubicación" class="text-muted" style="font-size: 0.85rem;"><?= htmlspecialchars($item->location ?: 'Sin asignar', ENT_QUOTES, 'UTF-8') ?></td>
+                            <td data-label="Mínimo" style="text-align: center; color: var(--text-muted);"><?= (int)$item->minimum_stock ?></td>
+                            <td data-label="Stock" style="text-align: center; font-size: 1rem;">
                                 <span style="font-weight: bold; <?= $item->current_stock <= $item->minimum_stock ? 'color: #dc2626;' : 'color: var(--text-main);' ?>">
                                         <?= htmlspecialchars($item->current_stock, ENT_QUOTES, 'UTF-8') ?>
                                 </span>
                                 <span style="font-size: 0.75rem; color: var(--text-muted); margin-left: 2px;"><?= htmlspecialchars($item->unit_of_measure, ENT_QUOTES, 'UTF-8') ?></span>
                             </td>
                             
-                            <td style="text-align: right; font-weight: 500; color: #059669;">
+                            <td data-label="Precio" style="text-align: right; font-weight: 500; color: #059669;">
                                 $<?= number_format($item->unit_price ?? 0, 2) ?>
                             </td>
 
-                            <td style="text-align: center;"><?= determinarAlertaStock($item->current_stock, $item->minimum_stock) ?></td>
+                            <td data-label="Estado" style="text-align: center;"><?= determinarAlertaStock($item->current_stock, $item->minimum_stock) ?></td>
                             
                             <?php if($puede_editar): ?>
-                                <td style="text-align: center;">
+                                <td data-label="Acciones" style="text-align: center;">
                                     <div class="action-btns" style="justify-content: center;">
                                         <button type="button" class="btn-icon btn-edit" title="Editar Material" onclick="editarMaterial(<?= $item->id ?>, this, '<?= $item->unit_price ?>')">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
@@ -161,7 +161,7 @@ function determinarAlertaStock($current, $min) {
                     <?php endforeach; endif; ?>
                 </tbody>
             </table>
-        </div>
+        </div><!-- /.table-responsive -->
     </div>
 </div>
 

@@ -190,7 +190,8 @@ try {
 </div>
 
 <style>
-    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+    /* Grid de proyectos: 1 columna en móvil, múltiples en pantallas más grandes */
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1.5rem; }
     
     .project-card { 
         background: var(--bg-card); 

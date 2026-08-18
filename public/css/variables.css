@@ -28,6 +28,25 @@
     --color-success: #10b981;
     --color-warning: #f59e0b;
     --color-info: #3b82f6;
+
+    /* --- Z-INDEX SYSTEM ---
+       Uso consistente de capas para evitar conflictos entre overlays.
+       --z-navbar   : 50   — Barra de navegación sticky
+       --z-dropdown : 100  — Dropdowns de formularios
+       --z-mobile-menu: 150 — Panel de menú mobile
+       --z-modal    : 9999 — Modales de confirmación
+    */
+    --z-navbar: 50;
+    --z-dropdown: 100;
+    --z-mobile-menu: 150;
+    --z-modal: 9999;
+
+    /* --- BREAKPOINTS (referencia — úsalos en @media queries en los CSS) ---
+       sm  : 640px  — Móvil grande / landscape
+       md  : 768px  — Tablet portrait
+       lg  : 1024px — Tablet landscape / Desktop pequeño
+       xl  : 1280px — Desktop ancho
+    */
 }
 
 /* --- MODO OSCURO (Se activa dinámicamente) --- */

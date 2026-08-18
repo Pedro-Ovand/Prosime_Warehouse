@@ -93,7 +93,7 @@ try {
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;" class="mb-4">
+            <div class="grid-form-inline mb-4">
                 <div>
                     <label for="cantidad" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Cantidad:</label>
                     <input type="number" name="cantidad" id="cantidad" class="modern-input" placeholder="Ej. 1" min="1" required style="padding: 0.75rem 1rem;">

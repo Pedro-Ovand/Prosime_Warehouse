@@ -103,8 +103,8 @@ function getDateBadge($expected_date) {
             <span class="badge-sku">Total en campo: <?= count($pendientes) ?></span>
         </div>
         
-        <div style="overflow-x: auto;">
-            <table class="modern-table">
+        <div class="table-responsive">
+            <table class="modern-table card-table">
                 <thead>
                     <tr>
                         <th>Responsable</th>
@@ -153,10 +153,10 @@ function getDateBadge($expected_date) {
                             data-badge="<?= htmlspecialchars($status_badge, ENT_QUOTES, 'UTF-8') ?>"
                             data-admin="<?= htmlspecialchars($nombre_completo_admin, ENT_QUOTES, 'UTF-8') ?>">
                             
-                            <td>
+                            <td data-label="Responsable">
                                 <strong><?= htmlspecialchars($row->first_name . ' ' . $row->paternal_last_name) ?></strong>
                             </td>
-                            <td>
+                            <td data-label="Herramienta">
                                 <div class="flex-align-center gap-2">
                                     <span class="badge-sku"><?= htmlspecialchars($row->sku) ?></span>
                                     <span style="max-width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="<?= htmlspecialchars($row->description) ?>">
@@ -164,15 +164,15 @@ function getDateBadge($expected_date) {
                                     </span>
                                 </div>
                             </td>
-                            <td class="text-muted font-medium"><?= htmlspecialchars($row->project_name ?: 'N/A') ?></td>
-                            <td class="text-muted" style="font-size: 0.85rem;"><?= $fecha_prestamo ?></td>
-                            <td class="text-muted" style="font-size: 0.85rem; font-style: <?= empty($row->expected_return_date) ? 'italic' : 'normal' ?>;">
+                            <td data-label="Destino" class="text-muted font-medium"><?= htmlspecialchars($row->project_name ?: 'N/A') ?></td>
+                            <td data-label="Prestado el" class="text-muted" style="font-size: 0.85rem;"><?= $fecha_prestamo ?></td>
+                            <td data-label="Entrega esperada" class="text-muted" style="font-size: 0.85rem; font-style: <?= empty($row->expected_return_date) ? 'italic' : 'normal' ?>;">
                                 <?= $fecha_devolucion ?>
                             </td>
-                            <td><?= $status_badge ?></td>
+                            <td data-label="Estatus"><?= $status_badge ?></td>
                             
                             <!-- DISEÑO AVANZADO DE CELDA DE ACCIÓN -->
-                            <td style="text-align: right;" class="celda-accion">
+                            <td data-label="Acción" style="text-align: right;" class="celda-accion">
                                 <form action="../actions/despachos/procesar_devolucion.php" method="POST" style="display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem;" class="no-modal-trigger">
                                     
                                     <input type="hidden" name="transaction_id" value="<?= $row->transaction_id ?>">
