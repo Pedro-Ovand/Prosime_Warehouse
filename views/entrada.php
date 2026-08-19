@@ -15,7 +15,14 @@ require_once '../config/database.php';
 $es_admin = ($rol_actual === 'ADMIN' || $rol_actual === 'SUPER_ADMIN');
 
 // Catálogos Estáticos de Control
-$tipos = ['INVENTARIO GENERAL', 'CONSUMIBLE GENERAL'];
+// Catálogos Estáticos de Control (Fusionados con Excel)
+$tipos = [
+    'INVENTARIO GENERAL', 
+    'CONSUMIBLE GENERAL', 
+    'EQUIPO', 
+    'HERRAMIENTA', 
+    'MAQUINA'
+];
 $unidades = ['PZA', 'KG', 'LTS', 'MTS', 'TRAMO', 'CAJA', 'PAR'];
 ?>
 

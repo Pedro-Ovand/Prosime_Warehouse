@@ -1,40 +1,16 @@
-let currentUrlBusquedaMaterial = '../actions/inventario/search_item_filtered.php?type=INVENTARIO GENERAL';
-
 document.addEventListener('DOMContentLoaded', function() {
-    toggleFormMode();
     
     setupSearchableDropdown(
         'dropdown_empleado', 'header_empleado', 'selected_empleado', 'menu_empleado', 'buscar_empleado', 'lista_empleados', 'employee_id', 
         '../actions/personal/search_employee.php', renderEmployeeItem
     );
 
+    // 🌟 Apuntamos directamente a buscar en todo el catálogo
     setupSearchableDropdown(
         'dropdown_material', 'header_material', 'selected_material', 'menu_material', 'buscar_material', 'lista_materiales', 'item_id', 
-        'DYNAMIC', renderMaterialItem
+        '../actions/inventario/search_item_all.php', renderMaterialItem
     );
 });
-
-function toggleFormMode() {
-    const isConsumible = document.getElementById('op_consumible').checked;
-    const divFecha = document.getElementById('div_fecha_devolucion');
-    const inputFecha = document.getElementById('fecha_esperada');
-    const btnSubmit = document.querySelector('#formVentanilla button[type="submit"] span');
-    
-    if (isConsumible) {
-        currentUrlBusquedaMaterial = '../actions/inventario/search_item_filtered.php?type=CONSUMIBLE GENERAL';
-        divFecha.style.display = 'none';
-        inputFecha.removeAttribute('required');
-        inputFecha.value = '';
-        if(btnSubmit) btnSubmit.textContent = 'Despachar Consumible';
-    } else {
-        currentUrlBusquedaMaterial = '../actions/inventario/search_item_filtered.php?type=INVENTARIO GENERAL';
-        divFecha.style.display = 'block';
-        inputFecha.setAttribute('required', 'required');
-        if(btnSubmit) btnSubmit.textContent = 'Registrar Préstamo';
-    }
-    
-    resetDropdownMaterial();
-}
 
 function resetDropdownMaterial() {
     const hiddenInput = document.getElementById('item_id');
@@ -81,9 +57,8 @@ function setupSearchableDropdown(dropdownId, headerId, selectedId, menuId, input
     async function fetchDropdownData(query = '') {
         list.innerHTML = '<div class="dropdown-empty">Cargando opciones...</div>';
         try {
-            const targetEndpoint = (endpoint === 'DYNAMIC') ? currentUrlBusquedaMaterial : endpoint;
-            const separador = targetEndpoint.includes('?') ? '&' : '?';
-            const response = await fetch(`${targetEndpoint}${separador}q=${encodeURIComponent(query)}`);
+            const separador = endpoint.includes('?') ? '&' : '?';
+            const response = await fetch(`${endpoint}${separador}q=${encodeURIComponent(query)}`);
             const data = await response.json();
             
             list.innerHTML = '';
@@ -107,7 +82,7 @@ function setupSearchableDropdown(dropdownId, headerId, selectedId, menuId, input
                     list.appendChild(li);
                 });
             } else {
-                list.innerHTML = '<div class="dropdown-empty">No hay registros con stock disponible para esta categoría.</div>';
+                list.innerHTML = '<div class="dropdown-empty">No hay registros con stock disponible para esta búsqueda.</div>';
             }
         } catch (error) {
             list.innerHTML = '<div class="dropdown-empty" style="color:var(--color-danger)">Error cargando la lista.</div>';
@@ -158,8 +133,6 @@ document.getElementById('formVentanilla').addEventListener('submit', async funct
     const empHidden = document.getElementById('employee_id').value;
     const matHidden = document.getElementById('item_id').value;
     const inputCantidad = document.getElementById('cantidad');
-    const inputFecha = document.getElementById('fecha_esperada');
-    const isConsumible = document.getElementById('op_consumible').checked;
     
     let hasError = false;
 
@@ -177,12 +150,7 @@ document.getElementById('formVentanilla').addEventListener('submit', async funct
         hasError = true;
     }
 
-    if (!isConsumible && !hasError && inputFecha.value === '') {
-        alert('⚠️ Seleccione una fecha esperada de devolución.');
-        inputFecha.style.borderColor = '#ef4444';
-        setTimeout(() => inputFecha.style.borderColor = '', 3000);
-        hasError = true;
-    }
+    // 🌟 Eliminamos la validación forzosa de la fecha porque ahora es opcional
 
     if (!hasError && inputCantidad.hasAttribute('data-max-stock')) {
         const cantidadPedida = parseFloat(inputCantidad.value);
@@ -211,7 +179,6 @@ document.getElementById('formVentanilla').addEventListener('submit', async funct
             body: formData
         });
 
-        // Revisamos primero si la respuesta es JSON válido para evitar que reviente JS
         const responseText = await response.text();
         let result;
         try {
@@ -244,7 +211,7 @@ document.getElementById('formVentanilla').addEventListener('submit', async funct
 function mostrarModalStock(pedido, disponible) {
     const inputCantidad = document.getElementById('cantidad');
     const modal = document.getElementById('modal_alerta_stock');
-    if(!modal) return; // Antifallo si el modal no existe
+    if(!modal) return; 
 
     document.getElementById('alerta_stock_pedido').textContent = pedido;
     document.getElementById('alerta_stock_disponible').textContent = disponible;

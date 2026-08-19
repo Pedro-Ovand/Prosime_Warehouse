@@ -96,10 +96,13 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;" class="mb-4">
                     <div>
                         <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">Clasificación:</label>
-                        <select name="nuevo_tipo" class="modern-input" style="padding: 0.75rem 1rem;">
+                        <select name="nuevo_tipo" class="modern-input" style="padding: 0.75rem 1rem;" required>
                             <option value="">Seleccione tipo...</option>
                             <option value="CONSUMIBLE PROYECTO">CONSUMIBLE PROYECTO</option>
                             <option value="HERRAMIENTA PROYECTO">HERRAMIENTA PROYECTO</option>
+                            <option value="EQUIPO">EQUIPO</option>
+                            <option value="HERRAMIENTA">HERRAMIENTA</option>
+                            <option value="MAQUINA">MAQUINA</option>
                         </select>
                     </div>
                     <div>

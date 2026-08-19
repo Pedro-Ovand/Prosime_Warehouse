@@ -64,15 +64,23 @@ try {
     // =========================================================
     } else if ($modo_formulario === 'NUEVO') {
         
+        // Datos Obligatorios
         $sku = isset($_POST['nuevo_sku']) ? strtoupper(htmlspecialchars(trim($_POST['nuevo_sku']))) : '';
         $descripcion = isset($_POST['nueva_descripcion']) ? htmlspecialchars(trim($_POST['nueva_descripcion'])) : '';
         $tipo = filter_input(INPUT_POST, 'nuevo_tipo', FILTER_SANITIZE_STRING);
         $unidad = filter_input(INPUT_POST, 'nueva_unidad', FILTER_SANITIZE_STRING);
+        
+        // NUEVOS CAMPOS: Control Específico de Maquinaria y Equipo (Opcionales)
+        $brand = !empty($_POST['nueva_marca']) ? strtoupper(htmlspecialchars(trim($_POST['nueva_marca']))) : null;
+        $model = !empty($_POST['nuevo_modelo']) ? strtoupper(htmlspecialchars(trim($_POST['nuevo_modelo']))) : null;
+        $serial_number = !empty($_POST['nuevo_n_serie']) ? strtoupper(htmlspecialchars(trim($_POST['nuevo_n_serie']))) : null;
+        $technical_specs = !empty($_POST['nuevas_specs']) ? htmlspecialchars(trim($_POST['nuevas_specs'])) : null;
+        $purchase_order = !empty($_POST['nueva_oc']) ? strtoupper(htmlspecialchars(trim($_POST['nueva_oc']))) : null;
+        $supplier = !empty($_POST['nuevo_proveedor_fijo']) ? htmlspecialchars(trim($_POST['nuevo_proveedor_fijo'])) : null;
+        
+        // Alertas, Costos y Ubicación
         $minimo = filter_input(INPUT_POST, 'nuevo_minimo', FILTER_VALIDATE_FLOAT) ?: 0;
-        
-        // 🛡️ NUEVO CAMPO: ATRAPAMOS EL PRECIO UNITARIO
         $precio = filter_input(INPUT_POST, 'nuevo_precio', FILTER_VALIDATE_FLOAT) ?: 0.00;
-        
         $ubicacion = isset($_POST['nueva_ubicacion']) ? htmlspecialchars(trim($_POST['nueva_ubicacion'])) : '';
 
         if (empty($sku) || empty($descripcion) || empty($tipo) || empty($unidad)) {
@@ -83,12 +91,31 @@ try {
             throw new Exception("El stock inicial de un nuevo material no puede ser negativo.");
         }
 
-        // 🛡️ MODIFICACIÓN: Insertamos el nuevo artículo incluyendo el unit_price
+        // 🛡️ MODIFICACIÓN: Insertamos el nuevo artículo incluyendo las 6 columnas nuevas
         $stmtInsertItem = $conn->prepare("
-            INSERT INTO items (sku, description, type, unit_of_measure, unit_price, current_stock, minimum_stock, location) 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO items (
+                sku, description, type, unit_of_measure, 
+                brand, model, serial_number, technical_specs, purchase_order, supplier,
+                unit_price, current_stock, minimum_stock, location
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
-        $stmtInsertItem->execute([$sku, $descripcion, $tipo, $unidad, $precio, $cantidad_ingreso, $minimo, $ubicacion]);
+        
+        $stmtInsertItem->execute([
+            $sku, 
+            $descripcion, 
+            $tipo, 
+            $unidad, 
+            $brand, 
+            $model, 
+            $serial_number, 
+            $technical_specs, 
+            $purchase_order, 
+            $supplier, 
+            $precio, 
+            $cantidad_ingreso, 
+            $minimo, 
+            $ubicacion
+        ]);
         
         $item_id_final = $conn->lastInsertId();
     }

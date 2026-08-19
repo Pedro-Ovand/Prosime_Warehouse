@@ -7,15 +7,11 @@ $inventario = [];
 $error_db = null;
 
 $rol_actual = strtoupper(trim($_SESSION['role'] ?? 'ALMACENISTA'));
-
-// 🛡️ REGLA MAESTRA DE PERMISOS: 
 $puede_editar = ($rol_actual !== 'VISUALIZADOR');
 
 try {
     $dbConfig = new Database();
     $conn = $dbConfig->getConnection();
-    
-    // 🛡️ ACTUALIZACIÓN: Agregamos unit_price a la consulta
     $query = "SELECT id, sku, description, type, unit_of_measure, unit_price, current_stock, minimum_stock, location FROM items ORDER BY description ASC";
     $stmt = $conn->query($query);
     $inventario = $stmt->fetchAll(PDO::FETCH_OBJ);
@@ -72,10 +68,13 @@ function determinarAlertaStock($current, $min) {
     <?php endif; ?>
 
     <div class="v0-controls">
-        <div class="v0-tabs">
+        <div class="v0-tabs" style="display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.2rem; scrollbar-width: none;">
             <button class="v0-tab active" data-filter="all">Todos</button>
             <button class="v0-tab" data-filter="consumible">Consumibles</button>
-            <button class="v0-tab" data-filter="activo">Activos Fijos</button>
+            <button class="v0-tab" data-filter="activo">Inv. General</button>  
+            <button class="v0-tab" data-filter="maquina">Máquinas</button>
+            <button class="v0-tab" data-filter="equipo">Equipos</button>
+            <button class="v0-tab" data-filter="herramienta">Herramientas</button>
         </div>
         
         <div class="v0-search">
@@ -94,7 +93,7 @@ function determinarAlertaStock($current, $min) {
             <table class="modern-table card-table" id="tablaInventario">
                 <thead>
                     <tr>
-                        <th style="width: 130px;">CATEGORÍA</th>
+                        <th style="width: 150px;">CATEGORÍA</th>
                         <th>SKU</th>
                         <th>DESCRIPCIÓN</th>
                         <th>UBICACIÓN</th>
@@ -115,12 +114,31 @@ function determinarAlertaStock($current, $min) {
                             </td>
                         </tr>
                     <?php else: foreach ($inventario as $item): 
-                        $is_consumible = (strpos(strtoupper($item->type), 'CONSUMIBLE') !== false);
-                        $categoria_texto = $is_consumible ? 'Consumible' : 'Herramienta';
-                        $clase_filtro = $is_consumible ? 'filter-consumible' : 'filter-activo';
+                        $tipo_real = strtoupper($item->type);
+                        
+                        $clases = "";
+                        
+                        // Si es consumible, solo lleva su clase
+                        if (strpos($tipo_real, 'CONSUMIBLE') !== false) {
+                            $clases = "filter-consumible";
+                        } else {
+                            
+                            $clases = "filter-activo ";
+                            
+                            // Y además le ponemos su clase individual para los demás botones
+                            if (strpos($tipo_real, 'HERRAMIENTA') !== false) {
+                                $clases .= "filter-herramienta";
+                            } elseif (strpos($tipo_real, 'EQUIPO') !== false) {
+                                $clases .= "filter-equipo";
+                            } elseif (strpos($tipo_real, 'MAQUINA') !== false) {
+                                $clases .= "filter-maquina";
+                            } else {
+                                $clases .= "filter-general";
+                            }
+                        }
                     ?>
-                        <tr class="item-row <?= $clase_filtro ?>">
-                            <td data-label="Categoría"><span class="v0-badge-category"><?= $categoria_texto ?></span></td>
+                        <tr class="item-row <?= $clases ?>">
+                            <td data-label="Categoría"><span class="v0-badge-category"><?= htmlspecialchars($tipo_real, ENT_QUOTES, 'UTF-8') ?></span></td>
                             <td data-label="SKU"><span class="badge-sku"><?= htmlspecialchars($item->sku, ENT_QUOTES, 'UTF-8') ?></span></td>
                             <td data-label="Descripción" class="font-medium"><?= htmlspecialchars($item->description, ENT_QUOTES, 'UTF-8') ?></td>
                             <td data-label="Ubicación" class="text-muted" style="font-size: 0.85rem;"><?= htmlspecialchars($item->location ?: 'Sin asignar', ENT_QUOTES, 'UTF-8') ?></td>
@@ -159,9 +177,18 @@ function determinarAlertaStock($current, $min) {
                             <?php endif; ?>
                         </tr>
                     <?php endforeach; endif; ?>
+                    
+                    <!-- 🌟 Fila de seguridad que aparece cuando no hay resultados -->
+                    <tr id="fila_vacia_filtro" style="display: none;">
+                        <td colspan="<?= $puede_editar ? '9' : '8' ?>" class="text-center text-muted" style="padding: 3rem; font-style: italic;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.5; margin-bottom: 0.5rem;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            <br>No hay artículos registrados en esta categoría o búsqueda.
+                        </td>
+                    </tr>
+
                 </tbody>
             </table>
-        </div><!-- /.table-responsive -->
+        </div>
     </div>
 </div>
 
