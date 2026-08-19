@@ -1,9 +1,5 @@
 <?php
-/**
- * 🛡️ CONTROLADOR DE ELIMINACIÓN DE INVENTARIO (VERSIÓN AVANZADA)
- * Elimina un material del catálogo y limpia su historial huérfano de entradas.
- * Bloquea la eliminación si la herramienta está actualmente prestada.
- */
+
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();

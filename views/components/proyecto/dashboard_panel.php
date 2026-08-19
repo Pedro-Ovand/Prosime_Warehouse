@@ -1,12 +1,11 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
-// Aseguramos que tengamos la conexión y el ID del proyecto disponibles
+
 if (!isset($conn) || !isset($project_id)) {
     return;
 }
 
-// Inicialización de acumuladores locales del proyecto
 $projRetenidas = 0;
 $projVencidas = 0;
 $projStockCritico = 0;

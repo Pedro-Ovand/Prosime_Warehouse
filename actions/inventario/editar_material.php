@@ -1,9 +1,4 @@
 <?php
-/**
- * 🛡️ CONTROLADOR DE EDICIÓN DE INVENTARIO
- * Procesa la actualización de datos de un material.
- * Solo accesible mediante POST y exclusivamente para roles autorizados.
- */
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();

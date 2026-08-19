@@ -3,7 +3,6 @@
 require_once '../includes/header.php';
 require_once '../config/database.php';
 
-// Inicializamos en 0 por seguridad
 $herramientasRetenidas = 0;
 $alertasVencimiento = 0;
 $stockCritico = 0;
@@ -19,24 +18,23 @@ try {
     $stmtRetenidas = $conn->query("SELECT COUNT(id) FROM transactions WHERE tool_status = 'RETENIDO'");
     $herramientasRetenidas = $stmtRetenidas->fetchColumn() ?: 0;
 
-    // 2. Alertas de Vencimiento (Retenidas y con fecha de retorno superada)
+    
     $stmtVencidas = $conn->query("SELECT COUNT(id) FROM transactions WHERE tool_status = 'RETENIDO' AND expected_return_date < NOW()");
     $alertasVencimiento = $stmtVencidas->fetchColumn() ?: 0;
 
-    // 3. Stock Crítico
+    
     $stmtCritico = $conn->query("SELECT COUNT(id) FROM items WHERE current_stock <= minimum_stock AND minimum_stock > 0");
     $stockCritico = $stmtCritico->fetchColumn() ?: 0;
 
-    // 4. Movimientos de Hoy
+    
     $stmtHoy = $conn->query("SELECT COUNT(id) FROM transactions WHERE DATE(transaction_date) = CURDATE()");
     $movimientosHoy = $stmtHoy->fetchColumn() ?: 0;
 
-    // Tablero B: Alerta de Reabastecimiento
+    
     $stmtReabastecimiento = $conn->query("SELECT sku, description, current_stock, minimum_stock, location FROM items WHERE current_stock <= minimum_stock LIMIT 4");
     $reabastecimiento = $stmtReabastecimiento->fetchAll(PDO::FETCH_OBJ); // Usamos FETCH_OBJ para que funcione el $item->sku en el HTML
 
-    // Live Execution Feed (Últimos 8 movimientos)
-    // Conectamos también la tabla projects para sacar el project_name real
+    
     $queryFeed = "
         SELECT t.transaction_type, t.quantity, t.transaction_date, 
                i.sku, i.description, 
@@ -126,7 +124,7 @@ function formatTimeAgo($datetime) {
                     <?php endforeach; endif; ?>
                 </tbody>
             </table>
-            </div><!-- /.table-responsive -->
+            </div>
         </div>
     </div>
 

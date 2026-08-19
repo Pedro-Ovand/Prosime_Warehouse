@@ -1,10 +1,10 @@
-/* * VISTA: Login Light Theme (Prosime) */
+ */
 
 body {
     font-family: var(--fuente);
     margin: 0;
     padding: 0;
-    background-color: #f8fafc; /* Color slate-50 de Tailwind */
+    background-color: #f8fafc; 
     overflow-x: hidden; 
 }
 
@@ -14,21 +14,21 @@ body {
     width: 100vw;
 }
 
-/* --- LADO IZQUIERDO (IMAGEN) --- */
+
 .image-side {
-    flex: 1; /* Ocupa el 50% */
+    flex: 1; 
     position: relative;
     background: url('../assets/Warehouse-login.png') center/cover no-repeat;
-    /* Corte diagonal extraído de tu código React */
+    
     clip-path: polygon(0 0, 100% 0, 85% 100%, 0% 100%);
-    display: none; /* Se oculta por defecto para móviles */
+    display: none;
 }
 
-/* La capa de color sobre la imagen */
+
 .overlay {
     position: absolute;
     inset: 0;
-    background-color: rgba(11, 15, 25, 0.6); /* Oscuro para que el texto blanco se lea */
+    background-color: rgba(11, 15, 25, 0.6); 
 }
 
 .brand-text {
@@ -57,17 +57,17 @@ body {
 
 /* --- LADO DERECHO (FORMULARIO) --- */
 .form-side {
-    flex: 1; /* Ocupa el 50% */
+    flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 3rem 1.5rem;
-    background-color: #f8fafc; /* Blanco perla */
+    background-color: #f8fafc; 
 }
 
 .login-box {
     width: 100%;
-    max-width: 400px; /* Ancho máximo igual al de tu React (max-w-md) */
+    max-width: 400px; 
 }
 
 .header-form {
@@ -82,17 +82,17 @@ body {
 .header-form h2 {
     font-size: 1.875rem;
     font-weight: 700;
-    color: #0f172a; /* slate-900 */
+    color: #0f172a; 
     margin: 0 0 0.5rem 0;
 }
 
 .subtitle {
-    color: #64748b; /* slate-500 */
+    color: #64748b;
     font-size: 1rem;
     margin: 0;
 }
 
-/* --- ESTILOS DE LOS INPUTS --- */
+
 .form-group {
     margin-bottom: 1.5rem;
 }
@@ -101,7 +101,7 @@ body {
     display: block;
     font-size: 0.875rem;
     font-weight: 500;
-    color: #334155; /* slate-700 */
+    color: #334155; 
     margin-bottom: 0.5rem;
 }
 
@@ -114,14 +114,14 @@ body {
 .icon-left {
     position: absolute;
     left: 1rem;
-    color: #94a3b8; /* slate-400 */
+    color: #94a3b8;
 }
 
 .form-group input {
     width: 100%;
-    padding: 0.75rem 1rem 0.75rem 2.75rem; /* Espacio a la izq para el icono */
-    border: 1px solid #e2e8f0; /* slate-200 */
-    border-radius: 0.75rem; /* rounded-xl */
+    padding: 0.75rem 1rem 0.75rem 2.75rem; 
+    border: 1px solid #e2e8f0; 
+    border-radius: 0.75rem;
     background-color: #ffffff;
     font-size: 1rem;
     color: #0f172a;
@@ -135,10 +135,10 @@ body {
 .form-group input:focus {
     outline: none;
     border-color: var(--color-prosime-gold);
-    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15); /* Efecto de anillo de enfoque dorado */
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15); 
 }
 
-/* Botón del ojito */
+
 .btn-toggle-password {
     position: absolute;
     right: 0.5rem;
@@ -154,11 +154,10 @@ body {
     color: #475569;
 }
 
-/* --- BOTÓN Y LINKS --- */
 .btn-submit {
     width: 100%;
     padding: 0.875rem;
-    background-color: var(--color-prosime-gold); /* El Dorado de Prosime */
+    background-color: var(--color-prosime-gold); 
     color: #ffffff;
     font-weight: 600;
     font-size: 1rem;
@@ -171,7 +170,7 @@ body {
 }
 
 .btn-submit:hover {
-    background-color: var(--color-prosime-yellow); /* Un tono más claro al pasar el mouse */
+    background-color: var(--color-prosime-yellow); 
     transform: translateY(-1px);
 }
 
@@ -203,9 +202,8 @@ body {
     font-size: 0.875rem;
 }
 
-/* Responsividad: Mostrar la imagen solo en pantallas grandes */
 @media (min-width: 1024px) {
     .image-side {
-        display: block; /* lg:block */
+        display: block; 
     }
 }

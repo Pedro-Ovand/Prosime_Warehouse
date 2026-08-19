@@ -1,8 +1,5 @@
 <?php
-/**
- * VISTA: Login Light Theme (Acceso Prosime)
- * Traducido de React/Tailwind a PHP/Vanilla CSS
- */
+
 session_start();
 
 if (isset($_SESSION['user_id'])) {
@@ -84,21 +81,17 @@ unset($_SESSION['login_error']);
 
 <script>
 
-    // CONTROL DEL VIDEO DE PROSIME
-    // ==========================================================================
     document.addEventListener('DOMContentLoaded', function() {
-        const video = document.getElementById('prosime_logo_vid');
-        
-        //  Define aquí en qué segundo exacto quieres que se congele el video
+        const video = document.getElementById('prosime_logo_vid');  
         const segundoDeCorte = 7; 
         
         if (video) {
-            // Le damos play manualmente
+            
             video.play().catch(error => {
                 console.log("El autoplay fue bloqueado por el navegador:", error);
             });
 
-            // Escuchamos el progreso y pausamos en el segundo indicado
+            
             video.addEventListener('timeupdate', function() {
                 if (video.currentTime >= segundoDeCorte) {
                     video.pause(); 
@@ -106,7 +99,7 @@ unset($_SESSION['login_error']);
             });
         }
     });
-    // MOSTRAR / OCULTAR CONTRASEÑA
+    
 
     function togglePassword() {
         const pwdInput = document.getElementById('password');
@@ -114,11 +107,11 @@ unset($_SESSION['login_error']);
         
         if (pwdInput.type === 'password') {
             pwdInput.type = 'text';
-            // Cambia al ícono de ojo tachado (EyeOff)
+            
             eyeIcon.innerHTML = '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>';
         } else {
             pwdInput.type = 'password';
-            // Regresa al ícono de ojo normal (Eye)
+            
             eyeIcon.innerHTML = '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>';
         }
     }

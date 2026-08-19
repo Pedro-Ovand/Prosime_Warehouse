@@ -3,7 +3,6 @@ session_start();
 require_once '../../includes/session_check.php';
 require_once '../../config/database.php';
 
-// Verificación de seguridad: Solo métodos POST y NO visualizadores
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || strtoupper(trim($_SESSION['role'] ?? '')) === 'VISUALIZADOR') {
     header("Location: ../../views/proyectos.php");
     exit();

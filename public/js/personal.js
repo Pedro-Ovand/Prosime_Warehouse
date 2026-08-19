@@ -3,31 +3,27 @@ function prepararEdicionContratista(id, firstName, paternal, maternal, companyNa
     // 1. Cambiamos de pestaña al formulario de Contratista
     switchTab('CONTRATISTA');
     
-    // Marcar el botón de radio visualmente
+    
     document.getElementById('tab_contratista_radio').checked = true;
 
-    // 2. Cambiamos los controles de acción a modo EDICIÓN
     document.getElementById('accion_form').value = 'EDITAR';
     document.getElementById('registro_id').value = id;
     document.getElementById('titulo_form_contratista').textContent = "Modificar Contratista Externo";
 
-    // 3. Inyectamos los datos en las cajas de texto
     document.getElementById('c_first_name').value = firstName;
     document.getElementById('c_paternal_last_name').value = paternal;
     document.getElementById('c_maternal_last_name').value = maternal;
     document.getElementById('company_name').value = companyName;
     document.getElementById('status_con').value = status;
 
-    // 4. Mostramos el botón de estatus (Activo/Inactivo) y el de Cancelar Edición
     document.querySelectorAll('#seccion_contratista .div_estatus').forEach(el => el.style.display = 'block');
     document.querySelectorAll('#seccion_contratista .btn_cancelar_edicion').forEach(el => el.style.display = 'inline-block');
 
-    // Cambiar texto del botón principal
+
     const btnSubmit = document.getElementById('btn_submit');
     btnSubmit.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Guardar Cambios`;
 }
 
-// Modificar o expander tu función cancelarEdicion() existente para limpiar contratistas
 function cancelarEdicion() {
     document.getElementById('accion_form').value = 'NUEVO';
     document.getElementById('registro_id').value = '';
@@ -72,7 +68,7 @@ function prepararEdicionUsuario(id, firstName, paternal, maternal, username, rol
     document.getElementById('status_usu').value = status;
     
     // La contraseña la dejamos en blanco por seguridad. 
-    // Solo si el administrador escribe algo nuevo aquí, se cambiará.
+    
     document.getElementById('password').value = '';
     document.getElementById('password').required = false; 
 
@@ -124,20 +120,19 @@ document.getElementById('formPersonal').addEventListener('submit', function(even
         const inputUsername = document.getElementById('username');
         const usernameValue = inputUsername.value.trim();
         
-        // Expresión regular: requiere texto + @ + texto + .com obligatoriamente
+        
         const emailRegex = /^[^\s@]+@[^\s@]+\.com$/i;
 
         if (!emailRegex.test(usernameValue)) {
-            // 1. DETENEMOS EL ENVÍO DEL FORMULARIO
+          
             event.preventDefault();
 
-            // 2. Abrimos el modal de advertencia visual elegante
+          
             const modalEmail = document.getElementById('modal_alerta_email');
             if (modalEmail) {
                 modalEmail.style.display = 'flex';
             }
             
-            // 3. Resaltamos la caja de texto en rojo para guiar la vista del almacenista
             inputUsername.style.borderColor = '#d97706';
             inputUsername.style.boxShadow = '0 0 0 3px rgba(245, 158, 11, 0.15)';
         }
@@ -153,7 +148,7 @@ function cerrarModalEmail() {
     
     const inputUsername = document.getElementById('username');
     if (inputUsername) {
-        // Devolvemos sus estilos originales de Prosime
+        
         inputUsername.style.borderColor = '';
         inputUsername.style.boxShadow = '';
         // Mandamos el cursor directo a la caja para que el usuario escriba el .com rápido

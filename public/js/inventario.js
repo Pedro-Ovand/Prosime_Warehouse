@@ -1,7 +1,3 @@
-/**
- * 🛡️ CONTROLADOR DE INTERACCIONES DE INVENTARIO (CÓDIGO LIMPIO)
- */
-
 let materialIdSeleccionadoParaEliminar = null;
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -9,11 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     inicializarBuscador();
 });
 
-/**
- * ==========================================
- * LÓGICA DE FILTRADO POR PESTAÑAS (TABS)
- * ==========================================
- */
+
 function inicializarFiltrosTabs() {
     const tabs = document.querySelectorAll('.v0-tab');
     const filas = document.querySelectorAll('.item-row');
@@ -51,11 +43,6 @@ function inicializarFiltrosTabs() {
     });
 }
 
-/**
- * ==========================================
- * LÓGICA DEL BUSCADOR DE TEXTO
- * ==========================================
- */
 function inicializarBuscador() {
     const inputBuscador = document.getElementById('buscadorInventario');
     const filas = document.querySelectorAll('.item-row');
@@ -101,11 +88,11 @@ function inicializarBuscador() {
  */
 function editarMaterial(itemStr) {
     try {
-        // 🌟 Recibimos y decodificamos el objeto JSON completo desde PHP
+        
         const item = JSON.parse(itemStr);
         const modal = document.getElementById('modal_editar_material');
 
-        // Inyección Básica
+        
         document.getElementById('edit_item_id').value = item.id;
         document.getElementById('edit_sku').value = item.sku;
         document.getElementById('edit_modal_sku_subtitle').textContent = item.sku;
@@ -113,7 +100,7 @@ function editarMaterial(itemStr) {
         document.getElementById('edit_type').value = item.type.toUpperCase();
         document.getElementById('edit_location').value = item.location || '';
         
-        // 🌟 Inyección Ficha Técnica (Nuevos campos)
+        
         document.getElementById('edit_brand').value = item.brand || '';
         document.getElementById('edit_model').value = item.model || '';
         document.getElementById('edit_serial').value = item.serial_number || '';
@@ -121,7 +108,7 @@ function editarMaterial(itemStr) {
         document.getElementById('edit_po').value = item.purchase_order || '';
         document.getElementById('edit_supplier').value = item.supplier || '';
 
-        // Finanzas y Cantidades
+        
         document.getElementById('edit_unit').value = item.unit_of_measure;
         document.getElementById('edit_unit_price').value = parseFloat(item.unit_price || 0).toFixed(2);
         document.getElementById('edit_current_stock').value = item.current_stock;
@@ -143,11 +130,7 @@ function cerrarModalEditar() {
     }
 }
 
-/**
- * ==========================================
- * LÓGICA DEL MODAL DE ELIMINACIÓN
- * ==========================================
- */
+
 function solicitarConfirmacionEliminar(id, sku) {
     try {
         const modal = document.getElementById('modal_confirmar_eliminar');

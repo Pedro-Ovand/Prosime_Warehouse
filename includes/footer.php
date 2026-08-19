@@ -1,9 +1,6 @@
 <script src="../public/js/main.js?v=<?php echo time(); ?>"></script>
 
     <?php
-    // ==========================================================================
-    // SISTEMA GLOBAL DE NOTIFICACIONES (INYECCIÓN SEGURA)
-    // ==========================================================================
     
     if (isset($_SESSION['mensaje_exito'])) {
         $msg = htmlspecialchars($_SESSION['mensaje_exito'], ENT_QUOTES, 'UTF-8');

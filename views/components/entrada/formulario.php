@@ -26,7 +26,7 @@
     <!-- SECCIÓN: ALTA DE NUEVO ARTÍCULO -->
     <div id="seccion_nuevo" style="display: none;">
         
-        <!-- Bloque 1: Identificación Básica -->
+        <!--  Identificación Básica -->
         <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;" class="mb-4">
             <div>
                 <label for="nuevo_sku" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Código / SKU:</label>
@@ -59,7 +59,7 @@
             </div>
         </div>
 
-        <!-- 🌟 Bloque 2: NUEVOS CAMPOS - Control de Maquinaria y Herramientas -->
+        <!-- CAMPOS - Control de Maquinaria y Herramientas -->
         <hr style="border: 0; border-top: 1px dashed var(--border-color); margin: 1.5rem 0;">
         <h4 style="font-size: 0.85rem; color: var(--prosime-blue); text-transform: uppercase; margin-bottom: 1rem; font-weight: 700; letter-spacing: 0.5px;">Control Específico de Maquinaria y Equipo (Opcional)</h4>
         
@@ -94,7 +94,7 @@
         </div>
         <hr style="border: 0; border-top: 1px dashed var(--border-color); margin: 1.5rem 0;">
 
-        <!-- Bloque 3: Alertas, Costos y Ubicación -->
+        <!-- Alertas, Costos y Ubicación -->
         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem;" class="mb-4">
             <div>
                 <label for="nuevo_minimo" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Alerta Stock Mínimo:</label>

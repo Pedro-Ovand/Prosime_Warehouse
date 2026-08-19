@@ -5,15 +5,13 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once 'session_check.php'; 
 
-// Leemos el nombre del archivo actual (ej. 'ventanilla.php')
+
 $current_page = basename($_SERVER['PHP_SELF']); 
 
-// Extraemos el nombre estandarizado y el rol de forma segura
 $nombre_usuario = isset($_SESSION['user_nombre']) && !empty($_SESSION['user_nombre']) 
                 ? htmlspecialchars($_SESSION['user_nombre']) 
                 : 'Usuario Desconocido';
 
-// Formatear el rol para que se vea estético
 $rol_raw = strtoupper(trim($_SESSION['role'] ?? ''));
 $rol_formateado = ($rol_raw === 'ADMIN') ? 'Administrador' : (($rol_raw === 'ALMACENISTA') ? 'Almacenista' : 'Sin Rol Asignado');
 $rol_color = ($rol_raw === 'ADMIN') ? 'var(--color-danger, #ef4444)' : 'var(--text-muted)';
@@ -47,7 +45,7 @@ $rol_color = ($rol_raw === 'ADMIN') ? 'var(--color-danger, #ef4444)' : 'var(--te
 
         <img src="../public/assets/logo_prosime.png" alt="Prosime Logo" class="logo_prosime">
 
-        <!-- Navegación horizontal con Glider — solo visible en desktop (≥ 1024px) -->
+        
         <nav class="nav-links">
             <a href="dashboard.php" class="nav-item <?= ($current_page == 'dashboard.php') ? 'active' : '' ?>">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -102,7 +100,7 @@ $rol_color = ($rol_raw === 'ADMIN') ? 'var(--color-danger, #ef4444)' : 'var(--te
 
     <div class="nav-right">
 
-        <!-- Bloque de usuario: oculto en móvil mediante CSS (.nav-user-block) -->
+        
         <div class="nav-user-block">
             <div class="user-greeting-wrapper">
                 
@@ -118,7 +116,7 @@ $rol_color = ($rol_raw === 'ADMIN') ? 'var(--color-danger, #ef4444)' : 'var(--te
             </div>
         </div>
 
-        <!-- Botones de acción: siempre visibles -->
+        
         <div class="nav-actions">
             <button id="theme-toggle" class="theme-toggle" aria-label="Cambiar tema">
                 <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -137,10 +135,7 @@ $rol_color = ($rol_raw === 'ADMIN') ? 'var(--color-danger, #ef4444)' : 'var(--te
     </div>
 </header>
 
-<!-- =====================================================================
-     PANEL DE NAVEGACIÓN MOBILE (dropdown debajo del navbar)
-     Solo se muestra en pantallas < 1024px. El JS lo gestiona.
-     ===================================================================== -->
+
 <nav class="mobile-nav-panel" id="mobile-nav-panel" aria-label="Navegación móvil">
 
     <a href="dashboard.php" class="nav-item-mobile <?= ($current_page == 'dashboard.php') ? 'active' : '' ?>">
@@ -217,9 +212,9 @@ $rol_color = ($rol_raw === 'ADMIN') ? 'var(--color-danger, #ef4444)' : 'var(--te
 </nav>
 
 <style>
-    /* El texto de "Bienvenido" personalizado */
+    
     .greeting-text {
-        position: absolute; /* Evita que empuje el layout mientras anima */
+        position: absolute; 
         width: 100%;
         text-align: center;
         color: #f59e0b;
@@ -230,7 +225,7 @@ $rol_color = ($rol_raw === 'ADMIN') ? 'var(--color-danger, #ef4444)' : 'var(--te
         animation: slideUpFadeOut 0.6s cubic-bezier(0.16, 1, 0.3, 1) 1.2s forwards;
     }
 
-    /* La info del usuario que entra desde abajo */
+    
     .user-info-reveal {
         opacity: 0;
         transform: translateY(20px);
@@ -268,7 +263,7 @@ $rol_color = ($rol_raw === 'ADMIN') ? 'var(--color-danger, #ef4444)' : 'var(--te
         
         if (body.classList.contains('dark-theme')) {
             localStorage.setItem('theme', 'dark');
-            document.cookie = "theme=dark; path=/; max-age=31536000"; // Guardar para PHP
+            document.cookie = "theme=dark; path=/; max-age=31536000"; 
             iconMoon.style.display = 'none';
             iconSun.style.display = 'block';
         } else {

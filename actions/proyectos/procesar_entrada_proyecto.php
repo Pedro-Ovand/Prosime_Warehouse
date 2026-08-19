@@ -19,15 +19,15 @@ try {
         $item_id = $_POST['item_id_proyecto'];
         if(empty($item_id)) throw new Exception("Debe seleccionar un material del listado.");
         
-        // Aumentar (o restar si es ajuste negativo) el stock en el proyecto
+        
         $stmt = $conn->prepare("UPDATE project_items SET current_stock = current_stock + ? WHERE id = ?");
         $stmt->execute([$cantidad, $item_id]);
         
-        // Identificar el tipo de transacción para la bitácora
+        
         $trans_type = ($modo === 'AJUSTE') ? 'AJUSTE_PROYECTO' : 'ENTRADA_PROYECTO';
         
     } else if ($modo === 'NUEVO') {
-        // Crear nuevo registro en el contenedor
+    
         $stmt = $conn->prepare("INSERT INTO project_items (project_id, sku, description, type, unit_of_measure, unit_price, current_stock, location) VALUES (?,?,?,?,?,?,?,?)");
         $stmt->execute([
             $project_id,
@@ -43,8 +43,7 @@ try {
         $trans_type = 'ALTA_PROYECTO';
     }
 
-    // Registrar Transacción (Auditoría)
-    // Mandamos NULL a item_id general y guardamos el ID en project_item_id
+    
     $stmtT = $conn->prepare("INSERT INTO transactions (item_id, project_item_id, user_id, project_id, quantity, transaction_type, notes) VALUES (NULL, ?, ?, ?, ?, ?, ?)");
     $stmtT->execute([$item_id, $user_id, $project_id, $cantidad, $trans_type, $notas]);
 

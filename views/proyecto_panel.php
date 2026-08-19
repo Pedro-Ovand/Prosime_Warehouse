@@ -90,7 +90,7 @@ try {
     <?php endif; ?>
 </div>
 
-<!-- 🌟 MODAL DE EDICIÓN DE MATERIAL EN PROYECTO -->
+
 <div id="modal_editar_proj_item" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
     <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; width: 90%; max-width: 850px; max-height: 90vh; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); animation: modalFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;">
         
@@ -142,7 +142,7 @@ try {
                     </div>
                 </div>
 
-                <!-- Detalles de Maquinaria -->
+                
                 <div style="background: rgba(46, 49, 146, 0.03); border: 1px dashed rgba(46, 49, 146, 0.2); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
                     <h4 style="margin-top: 0; margin-bottom: 1rem; font-size: 0.9rem; color: var(--prosime-blue);">Ficha Técnica (Opcional)</h4>
                     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
@@ -175,7 +175,7 @@ try {
                     </div>
                 </div>
 
-                <!-- Stock y Precios -->
+                
                 <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                     <div>
                         <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">Unidad (UoM)</label>
@@ -286,10 +286,10 @@ try {
         });
     }
 
-    // 🌟 FUNCIONES DEL MODAL DE EDICIÓN
+    
     function abrirModalEditarProjItem(itemStr) {
         try {
-            // Decodificamos el JSON que mandamos desde el botón HTML
+            
             const item = JSON.parse(itemStr);
             
             document.getElementById('edit_proj_id').value = item.id;

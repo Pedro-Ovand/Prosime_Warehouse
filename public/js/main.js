@@ -1,4 +1,4 @@
-// --- FILTRADO Y BÚSQUEDA DE INVENTARIO (ESTILO V0) ---
+
 document.addEventListener('DOMContentLoaded', function() {
     const buscador = document.getElementById('buscadorInventario');
     const tabs = document.querySelectorAll('.v0-tab');
@@ -47,11 +47,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 
-// =============================================================================
-// MENÚ MOBILE — Toggle dropdown panel
-// Gestiona el botón hamburguesa y el panel de navegación mobile.
-// No interfiere con el glider de desktop (.nav-links) que opera en header.php.
-// =============================================================================
+
 (function () {
     'use strict';
 

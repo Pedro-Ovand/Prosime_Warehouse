@@ -13,7 +13,6 @@ try {
     $db = new Database();
     $conn = $db->getConnection();
     
-    // Subconsulta para contar los artículos reales de cada proyecto
     $query = "
         SELECT p.*, 
                (SELECT COUNT(id) FROM project_items WHERE project_id = p.id) as total_items 
@@ -253,7 +252,7 @@ try {
     function abrirModalProyecto() { document.getElementById('modal_nuevo_proyecto').style.display = 'flex'; }
     function cerrarModalProyecto() { document.getElementById('modal_nuevo_proyecto').style.display = 'none'; }
 
-    // 🛠️ FUNCIONES JAVASCRIPT PARA PASAR LOS DATOS AL FORMULARIO DE EDICIÓN
+    
     function prepararEdicionProyecto(id, name, location, status) {
         document.getElementById('edit_p_id').value = id;
         document.getElementById('edit_p_name').value = name;

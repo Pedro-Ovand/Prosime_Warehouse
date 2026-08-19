@@ -3,9 +3,6 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 require_once '../includes/header.php'; 
 require_once '../config/database.php';
 
-// ==========================================================================
-// 1. BACKEND: Cargar Herramientas en Campo (Retenidas) con su Unidad de Medida
-// ==========================================================================
 try {
     $dbConfig = new Database();
     $conn = $dbConfig->getConnection();
@@ -179,16 +176,15 @@ function getDateBadge($expected_date) {
                                     <input type="hidden" name="item_id" value="<?= $row->item_id ?>">
                                     <input type="hidden" name="employee_id" value="<?= $row->employee_id ?>">
                                     
-                                    <!-- NUEVO DISEÑO MÁS CLARO PARA LA LECTURA DEL TOTAL -->
                                     <div style="display: flex; align-items: center; gap: 0.75rem;">
                                         
-                                        <!-- Texto descriptivo más grande y visible -->
+                                        
                                         <div style="display: flex; flex-direction: column; align-items: flex-end; justify-content: center; margin-right: 0.25rem;">
                                             <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Prestadas:</span>
                                             <span style="font-size: 0.95rem; font-weight: bold; color: var(--prosime-blue);"><?= (float)$row->quantity ?></span>
                                         </div>
                                         
-                                        <!-- Caja de entrada y Unidad de medida -->
+                                        
                                         <div style="display: flex; align-items: center; gap: 0.4rem; background: rgba(100, 116, 139, 0.05); padding: 0.25rem; border-radius: 8px; border: 1px solid var(--border-color);">
                                             <input type="number" name="cantidad_devuelta" class="modern-input no-modal-trigger" 
                                             value="<?= (float)$row->quantity ?>" placeholder="0" min="0.01" step="any" max="<?= $row->quantity ?>" 

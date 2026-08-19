@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', function() {
         '../actions/personal/search_employee.php', renderEmployeeItem
     );
 
-    // 🌟 Apuntamos directamente a buscar en todo el catálogo
+    // Apuntamos directamente a buscar en todo el catálogo
     setupSearchableDropdown(
         'dropdown_material', 'header_material', 'selected_material', 'menu_material', 'buscar_material', 'lista_materiales', 'item_id', 
         '../actions/inventario/search_item_all.php', renderMaterialItem
@@ -137,20 +137,20 @@ document.getElementById('formVentanilla').addEventListener('submit', async funct
     let hasError = false;
 
     if (empHidden === '') {
-        alert('⚠️ Empleado no válido. Seleccione uno de la lista.');
+        alert(' Empleado no válido. Seleccione uno de la lista.');
         document.getElementById('header_empleado').classList.add('input-error');
         setTimeout(() => document.getElementById('header_empleado').classList.remove('input-error'), 3000);
         hasError = true;
     }
 
     if (!hasError && matHidden === '') {
-        alert('⚠️ Material no válido. Seleccione un artículo de la lista.');
+        alert(' Material no válido. Seleccione un artículo de la lista.');
         document.getElementById('header_material').classList.add('input-error');
         setTimeout(() => document.getElementById('header_material').classList.remove('input-error'), 3000);
         hasError = true;
     }
 
-    // 🌟 Eliminamos la validación forzosa de la fecha porque ahora es opcional
+    
 
     if (!hasError && inputCantidad.hasAttribute('data-max-stock')) {
         const cantidadPedida = parseFloat(inputCantidad.value);
@@ -164,7 +164,7 @@ document.getElementById('formVentanilla').addEventListener('submit', async funct
 
     if (hasError) return;
 
-    // --- 🚀 COMUNICACIÓN CON EL SERVIDOR VÍA AJAX ---
+    // --COMUNICACIÓN CON EL SERVIDOR VÍA AJAX ---
     const form = this;
     const submitBtn = form.querySelector('button[type="submit"]');
     const originalBtnHtml = submitBtn.innerHTML;

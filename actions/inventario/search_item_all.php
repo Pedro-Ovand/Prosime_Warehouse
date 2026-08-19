@@ -13,7 +13,7 @@ try {
     $db = new Database();
     $conn = $db->getConnection();
     
-    // Extraemos unit_of_measure y NO filtramos por current_stock > 0
+    
     if (empty($q)) {
         $stmt = $conn->query("SELECT id, sku, description, current_stock, unit_of_measure FROM items ORDER BY description ASC LIMIT 15");
     } else {

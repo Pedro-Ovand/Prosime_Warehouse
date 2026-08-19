@@ -1,15 +1,11 @@
-/**
- * Lógica del Modal Informativo en Devolver.php con Soporte de UoM
- */
 
 document.addEventListener('DOMContentLoaded', function() {
-    // 1. Asignamos el evento de clic a todas las filas con la clase .fila-prestamo
+    
     const filas = document.querySelectorAll('.fila-prestamo');
     
     filas.forEach(fila => {
         fila.addEventListener('click', function(event) {
             
-            // 2. Si el clic fue en un input o botón (dentro de la celda de acción), abortamos
             if (event.target.closest('.no-modal-trigger') || event.target.closest('form')) {
                 return;
             }
@@ -19,7 +15,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const desc = this.getAttribute('data-desc');
             const emp = this.getAttribute('data-emp');
             const qty = this.getAttribute('data-qty');
-            const uom = this.getAttribute('data-uom'); // 🛡️ Leemos la unidad de medida (PZA, KG, MTS, etc.)
+            const uom = this.getAttribute('data-uom'); 
             const dateOut = this.getAttribute('data-out');
             const dateIn = this.getAttribute('data-in');
             const proj = this.getAttribute('data-proj');
@@ -27,7 +23,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const badgeHtml = this.getAttribute('data-badge');
             const admin = this.getAttribute('data-admin'); 
 
-            // 4. Se los pasamos a la función de renderizado combinando la cantidad con su medida
+            
             const cantidadConMedida = qty + " " + uom;
             abrirModalInfo(sku, desc, emp, cantidadConMedida, dateOut, dateIn, proj, notes, badgeHtml, admin);
         });

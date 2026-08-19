@@ -59,15 +59,13 @@ try {
         $password = $_POST['password'] ?? '';
         $role = $_POST['role'];
         
-        // REGLA: Si no es SUPER_ADMIN y trata de mandar un rol de SUPER_ADMIN por inyección de código, lo bloqueamos.
+        
         if ($rol_actual !== 'SUPER_ADMIN' && $role === 'SUPER_ADMIN') {
             $_SESSION['mensaje_error'] = "Brecha de seguridad: No tienes permisos para crear Super Administradores.";
             header("Location: ../../views/personal.php");
             exit();
         }
 
-        // REGLA DE BLOQUEO: Si nos enviaron el estatus (SUPER_ADMIN lo hace), lo usamos. 
-        // Si no (porque ADMIN lo tiene disabled), consultamos el viejo para no alterarlo por accidente.
         $status = 1;
         if (isset($_POST['status_usu'])) {
             $status = ($_POST['status_usu'] === 'ACTIVO') ? 1 : 0;
@@ -79,18 +77,18 @@ try {
 
         if ($accion_form === 'NUEVO') {
             $hashed_password = password_hash($password, PASSWORD_BCRYPT);
-            // 🛡️ CORRECCIÓN: 6 signos de interrogación para las 6 columnas variables, más el "1" duro de is_active
+            // 6 signos de interrogación para las 6 columnas variables, más el "1" duro de is_active
             $stmt = $conn->prepare("INSERT INTO users (first_name, paternal_last_name, maternal_last_name, email, password, role, is_active) VALUES (?, ?, ?, ?, ?, ?, 1)");
             $stmt->execute([$first_name, $paternal_last_name, $maternal_last_name, $username, $hashed_password, $role]);
             $_SESSION['mensaje_exito'] = "Usuario de sistema creado con éxito.";
         } else {
             if (!empty($password)) {
                 $hashed_password = password_hash($password, PASSWORD_BCRYPT);
-                // 🛡️ CORRECCIÓN: Agregar los nombres al UPDATE
+                //  Agregar los nombres al UPDATE
                 $stmt = $conn->prepare("UPDATE users SET first_name = ?, paternal_last_name = ?, maternal_last_name = ?, email = ?, password = ?, role = ?, is_active = ? WHERE id = ?");
                 $stmt->execute([$first_name, $paternal_last_name, $maternal_last_name, $username, $hashed_password, $role, $status, $registro_id]);
             } else {
-                // 🛡️ CORRECCIÓN: Agregar los nombres al UPDATE cuando no cambian contraseña
+                // Agregar los nombres al UPDATE cuando no cambian contraseña
                 $stmt = $conn->prepare("UPDATE users SET first_name = ?, paternal_last_name = ?, maternal_last_name = ?, email = ?, role = ?, is_active = ? WHERE id = ?");
                 $stmt->execute([$first_name, $paternal_last_name, $maternal_last_name, $username, $role, $status, $registro_id]);
             }
