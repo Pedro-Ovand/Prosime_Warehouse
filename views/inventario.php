@@ -12,7 +12,7 @@ $puede_editar = ($rol_actual !== 'VISUALIZADOR');
 try {
     $dbConfig = new Database();
     $conn = $dbConfig->getConnection();
-    $query = "SELECT id, sku, description, type, unit_of_measure, unit_price, current_stock, minimum_stock, location FROM items ORDER BY description ASC";
+    $query = "SELECT * FROM items ORDER BY description ASC";
     $stmt = $conn->query($query);
     $inventario = $stmt->fetchAll(PDO::FETCH_OBJ);
     
@@ -45,14 +45,14 @@ function determinarAlertaStock($current, $min) {
     </div>
 
     <?php if ($error_db): ?>
-        <div class="auto-dismiss-alert" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-weight: 500; display: flex; align-items: center; gap: 0.5rem; transition: opacity 0.5s ease, transform 0.5s ease;">
+        <div class="auto-dismiss-alert" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-weight: 500; display: flex; align-items: center; gap: 0.5rem;">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
             <?= htmlspecialchars($error_db, ENT_QUOTES, 'UTF-8') ?>
         </div>
     <?php endif; ?>
 
     <?php if (isset($_SESSION['inventario_error'])): ?>
-        <div class="auto-dismiss-alert" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-weight: 500; display: flex; align-items: center; gap: 0.5rem; transition: opacity 0.5s ease, transform 0.5s ease;">
+        <div class="auto-dismiss-alert" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-weight: 500; display: flex; align-items: center; gap: 0.5rem;">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
             <?= htmlspecialchars($_SESSION['inventario_error']) ?>
         </div>
@@ -60,7 +60,7 @@ function determinarAlertaStock($current, $min) {
     <?php endif; ?>
 
     <?php if (isset($_SESSION['inventario_success'])): ?>
-        <div class="auto-dismiss-alert" style="background: rgba(16, 185, 129, 0.1); color: #059669; border: 1px solid #10b981; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-weight: 500; display: flex; align-items: center; gap: 0.5rem; transition: opacity 0.5s ease, transform 0.5s ease;">
+        <div class="auto-dismiss-alert" style="background: rgba(16, 185, 129, 0.1); color: #059669; border: 1px solid #10b981; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-weight: 500; display: flex; align-items: center; gap: 0.5rem;">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
             <?= htmlspecialchars($_SESSION['inventario_success']) ?>
         </div>
@@ -69,12 +69,12 @@ function determinarAlertaStock($current, $min) {
 
     <div class="v0-controls">
         <div class="v0-tabs" style="display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.2rem; scrollbar-width: none;">
-            <button class="v0-tab active" data-filter="all">Todos</button>
-            <button class="v0-tab" data-filter="consumible">Consumibles</button>
-            <button class="v0-tab" data-filter="activo">Inv. General</button>  
-            <button class="v0-tab" data-filter="maquina">Máquinas</button>
-            <button class="v0-tab" data-filter="equipo">Equipos</button>
-            <button class="v0-tab" data-filter="herramienta">Herramientas</button>
+            <button type="button" class="v0-tab active" data-filter="all" onclick="filtrarInventario('all', this, event)">Todos</button>
+            <button type="button" class="v0-tab" data-filter="consumible" onclick="filtrarInventario('consumible', this, event)">Consumibles</button>
+            <button type="button" class="v0-tab" data-filter="general" onclick="filtrarInventario('general', this, event)">Inv. General</button>  
+            <button type="button" class="v0-tab" data-filter="maquina" onclick="filtrarInventario('maquina', this, event)">Máquinas</button>
+            <button type="button" class="v0-tab" data-filter="equipo" onclick="filtrarInventario('equipo', this, event)">Equipos</button>
+            <button type="button" class="v0-tab" data-filter="herramienta" onclick="filtrarInventario('herramienta', this, event)">Herramientas</button>
         </div>
         
         <div class="v0-search">
@@ -114,31 +114,31 @@ function determinarAlertaStock($current, $min) {
                             </td>
                         </tr>
                     <?php else: foreach ($inventario as $item): 
-                        $tipo_real = strtoupper($item->type);
+                        
+                        $tipo_raw = strtoupper(trim($item->type ?? ''));
+                        
+                        $tipo_normalizado = str_replace(
+                            ['Á', 'É', 'Í', 'Ó', 'Ú', 'á', 'é', 'í', 'ó', 'ú'], 
+                            ['A', 'E', 'I', 'O', 'U', 'a', 'e', 'i', 'o', 'u'], 
+                            $tipo_raw
+                        );
                         
                         $clases = "";
                         
-                      
-                        if (strpos($tipo_real, 'CONSUMIBLE') !== false) {
+                        if (strpos($tipo_normalizado, 'CONSUMIBLE') !== false) {
                             $clases = "filter-consumible";
+                        } elseif (strpos($tipo_normalizado, 'HERRAMIENTA') !== false) {
+                            $clases = "filter-herramienta";
+                        } elseif (strpos($tipo_normalizado, 'EQUIPO') !== false) {
+                            $clases = "filter-equipo";
+                        } elseif (strpos($tipo_normalizado, 'MAQUINA') !== false) {
+                            $clases = "filter-maquina";
                         } else {
-                            
-                            $clases = "filter-activo ";
-                            
-                            
-                            if (strpos($tipo_real, 'HERRAMIENTA') !== false) {
-                                $clases .= "filter-herramienta";
-                            } elseif (strpos($tipo_real, 'EQUIPO') !== false) {
-                                $clases .= "filter-equipo";
-                            } elseif (strpos($tipo_real, 'MAQUINA') !== false) {
-                                $clases .= "filter-maquina";
-                            } else {
-                                $clases .= "filter-general";
-                            }
+                            $clases = "filter-general";
                         }
                     ?>
                         <tr class="item-row <?= $clases ?>">
-                            <td data-label="Categoría"><span class="v0-badge-category"><?= htmlspecialchars($tipo_real, ENT_QUOTES, 'UTF-8') ?></span></td>
+                            <td data-label="Categoría"><span class="v0-badge-category"><?= htmlspecialchars($tipo_raw, ENT_QUOTES, 'UTF-8') ?></span></td>
                             <td data-label="SKU"><span class="badge-sku"><?= htmlspecialchars($item->sku, ENT_QUOTES, 'UTF-8') ?></span></td>
                             <td data-label="Descripción" class="font-medium"><?= htmlspecialchars($item->description, ENT_QUOTES, 'UTF-8') ?></td>
                             <td data-label="Ubicación" class="text-muted" style="font-size: 0.85rem;"><?= htmlspecialchars($item->location ?: 'Sin asignar', ENT_QUOTES, 'UTF-8') ?></td>
@@ -160,8 +160,10 @@ function determinarAlertaStock($current, $min) {
                                 <td data-label="Acciones" style="text-align: center;">
                                     <div class="action-btns" style="justify-content: center;">
                                         
+                                        <!-- 🌟 CORRECCIÓN AQUÍ: Usamos data-item y pasamos 'this' a la función -->
                                         <button type="button" class="btn-icon btn-edit" title="Editar Material" 
-                                                onclick='editarMaterial(`<?= htmlspecialchars(json_encode($item), ENT_QUOTES, 'UTF-8') ?>`)'>
+                                                data-item="<?= htmlspecialchars(json_encode($item, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>"
+                                                onclick="editarMaterial(this)">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
                                         </button>
                                         
@@ -180,7 +182,6 @@ function determinarAlertaStock($current, $min) {
                         </tr>
                     <?php endforeach; endif; ?>
                     
-                    <!-- 🌟 Fila de seguridad que aparece cuando no hay resultados -->
                     <tr id="fila_vacia_filtro" style="display: none;">
                         <td colspan="<?= $puede_editar ? '9' : '8' ?>" class="text-center text-muted" style="padding: 3rem; font-style: italic;">
                             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.5; margin-bottom: 0.5rem;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -196,8 +197,76 @@ function determinarAlertaStock($current, $min) {
 
 <?php include 'components/inventario/modales.php'; ?>
 
+<!-- 🌟 MOTOR DE FILTRADO DIRECTO INCORPORADO -->
 <script>
+function filtrarInventario(categoria, btn, event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+    }
+
+    document.querySelectorAll('.v0-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const filas = document.querySelectorAll('.item-row');
+    let visibles = 0;
+
+    filas.forEach(fila => {
+        if (categoria === 'all' || fila.classList.contains('filter-' + categoria)) {
+            fila.style.display = '';
+            visibles++;
+        } else {
+            fila.style.display = 'none';
+        }
+    });
+
+    const filaVacia = document.getElementById('fila_vacia_filtro');
+    if (filaVacia) {
+        filaVacia.style.display = (visibles === 0) ? '' : 'none';
+    }
+
+    const buscador = document.getElementById('buscadorInventario');
+    if (buscador) buscador.value = '';
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    // Buscador
+    const inputBuscador = document.getElementById('buscadorInventario');
+    if (inputBuscador) {
+        inputBuscador.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+            const tabActivo = document.querySelector('.v0-tab.active');
+            const filtro = tabActivo ? tabActivo.getAttribute('data-filter') : 'all';
+
+            const filas = document.querySelectorAll('.item-row');
+            let visibles = 0;
+
+            filas.forEach(fila => {
+                const perteneceAlTab = (filtro === 'all') || fila.classList.contains('filter-' + filtro);
+
+                if (perteneceAlTab) {
+                    const sku = fila.querySelector('.badge-sku')?.textContent.toLowerCase() || '';
+                    const descripcion = fila.querySelector('td[data-label="Descripción"]')?.textContent.toLowerCase() || '';
+
+                    if (sku.includes(query) || descripcion.includes(query)) {
+                        fila.style.display = '';
+                        visibles++;
+                    } else {
+                        fila.style.display = 'none';
+                    }
+                } else {
+                    fila.style.display = 'none';
+                }
+            });
+
+            const filaVacia = document.getElementById('fila_vacia_filtro');
+            if (filaVacia) {
+                filaVacia.style.display = (visibles === 0) ? '' : 'none';
+            }
+        });
+    }
+
     const alerts = document.querySelectorAll('.auto-dismiss-alert');
     alerts.forEach(alert => {
         setTimeout(() => {

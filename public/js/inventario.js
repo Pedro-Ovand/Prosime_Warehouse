@@ -1,3 +1,4 @@
+
 let materialIdSeleccionadoParaEliminar = null;
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -5,14 +6,14 @@ document.addEventListener('DOMContentLoaded', () => {
     inicializarBuscador();
 });
 
-
 function inicializarFiltrosTabs() {
     const tabs = document.querySelectorAll('.v0-tab');
     const filas = document.querySelectorAll('.item-row');
     const filaVacia = document.getElementById('fila_vacia_filtro'); 
 
     tabs.forEach(tab => {
-        tab.addEventListener('click', () => {
+        tab.addEventListener('click', (e) => {
+            e.preventDefault();
             tabs.forEach(t => t.classList.remove('active'));
             tab.classList.add('active');
 
@@ -61,8 +62,8 @@ function inicializarBuscador() {
             const coincideConTab = (filtro === 'all') || fila.classList.contains(`filter-${filtro}`);
             
             if (coincideConTab) {
-                const sku = fila.querySelector('.badge-sku').textContent.toLowerCase();
-                const descripcion = fila.querySelector('td[data-label="Descripción"]').textContent.toLowerCase();
+                const sku = fila.querySelector('.badge-sku')?.textContent.toLowerCase() || '';
+                const descripcion = fila.querySelector('td[data-label="Descripción"]')?.textContent.toLowerCase() || '';
 
                 if (sku.includes(query) || descripcion.includes(query)) {
                     fila.style.display = '';
@@ -83,24 +84,36 @@ function inicializarBuscador() {
 
 /**
  * ==========================================
- * LÓGICA DEL MODAL DE EDICIÓN (ACTUALIZADA A JSON)
+ * LÓGICA DEL MODAL DE EDICIÓN (LECTURA SEGURA DE ATRIBUTOS HTML)
  * ==========================================
  */
-function editarMaterial(itemStr) {
+function editarMaterial(btnElement) {
     try {
+        let item;
         
-        const item = JSON.parse(itemStr);
+        // 🌟 LECTURA BLINDADA: Extraemos los datos desde el atributo data-item del botón
+        if (typeof btnElement === 'string') {
+            // Retrocompatibilidad por si un botón viejo se quedó en caché
+            item = JSON.parse(btnElement);
+        } else if (btnElement && btnElement.getAttribute) {
+            // Lectura segura
+            const rawData = btnElement.getAttribute('data-item');
+            item = JSON.parse(rawData);
+        } else {
+            throw new Error("Botón de origen no válido.");
+        }
+
         const modal = document.getElementById('modal_editar_material');
 
-        
+        // Inyectar datos básicos
         document.getElementById('edit_item_id').value = item.id;
         document.getElementById('edit_sku').value = item.sku;
         document.getElementById('edit_modal_sku_subtitle').textContent = item.sku;
         document.getElementById('edit_description').value = item.description;
-        document.getElementById('edit_type').value = item.type.toUpperCase();
+        document.getElementById('edit_type').value = (item.type || 'INVENTARIO GENERAL').toUpperCase();
         document.getElementById('edit_location').value = item.location || '';
         
-        
+        // Inyectar Ficha Técnica de Maquinaria
         document.getElementById('edit_brand').value = item.brand || '';
         document.getElementById('edit_model').value = item.model || '';
         document.getElementById('edit_serial').value = item.serial_number || '';
@@ -108,8 +121,8 @@ function editarMaterial(itemStr) {
         document.getElementById('edit_po').value = item.purchase_order || '';
         document.getElementById('edit_supplier').value = item.supplier || '';
 
-        
-        document.getElementById('edit_unit').value = item.unit_of_measure;
+        // Inyectar Stock y Finanzas
+        document.getElementById('edit_unit').value = item.unit_of_measure || 'PZA';
         document.getElementById('edit_unit_price').value = parseFloat(item.unit_price || 0).toFixed(2);
         document.getElementById('edit_current_stock').value = item.current_stock;
         document.getElementById('edit_min_stock').value = item.minimum_stock;
@@ -118,7 +131,7 @@ function editarMaterial(itemStr) {
         
     } catch (error) {
         console.error("Error decodificando datos del artículo:", error);
-        alert("No se pudieron cargar los datos del material.");
+        alert("No se pudieron cargar los datos del material. Es posible que el texto contenga caracteres inválidos.");
     }
 }
 
@@ -130,7 +143,9 @@ function cerrarModalEditar() {
     }
 }
 
-
+/**
+ * LÓGICA DEL MODAL DE ELIMINACIÓN
+ */
 function solicitarConfirmacionEliminar(id, sku) {
     try {
         const modal = document.getElementById('modal_confirmar_eliminar');
