@@ -1,15 +1,152 @@
 /**
  * 🛡️ CONTROLADOR DE INTERACCIONES DE INVENTARIO (CÓDIGO LIMPIO)
- * Encapsula la lógica de los modales y las interacciones del catálogo maestro.
  */
 
-// Variable de estado global (Mantiene en memoria el ID que se va a borrar)
 let materialIdSeleccionadoParaEliminar = null;
 
+document.addEventListener('DOMContentLoaded', () => {
+    inicializarFiltrosTabs();
+    inicializarBuscador();
+});
+
 /**
- * Abre el modal premium de confirmación de borrado
- * @param {number} id - El ID del material en la base de datos
- * @param {string} sku - El código SKU para mostrar en el texto descriptivo
+ * ==========================================
+ * LÓGICA DE FILTRADO POR PESTAÑAS (TABS)
+ * ==========================================
+ */
+function inicializarFiltrosTabs() {
+    const tabs = document.querySelectorAll('.v0-tab');
+    const filas = document.querySelectorAll('.item-row');
+    const filaVacia = document.getElementById('fila_vacia_filtro'); 
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+
+            const filtro = tab.getAttribute('data-filter');
+            let itemsVisibles = 0;
+
+            filas.forEach(fila => {
+                if (filtro === 'all') {
+                    fila.style.display = '';
+                    itemsVisibles++;
+                } else {
+                    if (fila.classList.contains(`filter-${filtro}`)) {
+                        fila.style.display = '';
+                        itemsVisibles++;
+                    } else {
+                        fila.style.display = 'none'; 
+                    }
+                }
+            });
+
+            if (filaVacia) {
+                filaVacia.style.display = (itemsVisibles === 0) ? '' : 'none';
+            }
+            
+            const buscador = document.getElementById('buscadorInventario');
+            if(buscador) buscador.value = '';
+        });
+    });
+}
+
+/**
+ * ==========================================
+ * LÓGICA DEL BUSCADOR DE TEXTO
+ * ==========================================
+ */
+function inicializarBuscador() {
+    const inputBuscador = document.getElementById('buscadorInventario');
+    const filas = document.querySelectorAll('.item-row');
+    const filaVacia = document.getElementById('fila_vacia_filtro');
+
+    if (!inputBuscador) return;
+
+    inputBuscador.addEventListener('input', function() {
+        const query = this.value.toLowerCase().trim();
+        const tabActivo = document.querySelector('.v0-tab.active');
+        const filtro = tabActivo ? tabActivo.getAttribute('data-filter') : 'all';
+
+        let itemsVisibles = 0;
+
+        filas.forEach(fila => {
+            const coincideConTab = (filtro === 'all') || fila.classList.contains(`filter-${filtro}`);
+            
+            if (coincideConTab) {
+                const sku = fila.querySelector('.badge-sku').textContent.toLowerCase();
+                const descripcion = fila.querySelector('td[data-label="Descripción"]').textContent.toLowerCase();
+
+                if (sku.includes(query) || descripcion.includes(query)) {
+                    fila.style.display = '';
+                    itemsVisibles++;
+                } else {
+                    fila.style.display = 'none';
+                }
+            } else {
+                fila.style.display = 'none';
+            }
+        });
+
+        if (filaVacia) {
+            filaVacia.style.display = (itemsVisibles === 0) ? '' : 'none';
+        }
+    });
+}
+
+/**
+ * ==========================================
+ * LÓGICA DEL MODAL DE EDICIÓN (ACTUALIZADA A JSON)
+ * ==========================================
+ */
+function editarMaterial(itemStr) {
+    try {
+        // 🌟 Recibimos y decodificamos el objeto JSON completo desde PHP
+        const item = JSON.parse(itemStr);
+        const modal = document.getElementById('modal_editar_material');
+
+        // Inyección Básica
+        document.getElementById('edit_item_id').value = item.id;
+        document.getElementById('edit_sku').value = item.sku;
+        document.getElementById('edit_modal_sku_subtitle').textContent = item.sku;
+        document.getElementById('edit_description').value = item.description;
+        document.getElementById('edit_type').value = item.type.toUpperCase();
+        document.getElementById('edit_location').value = item.location || '';
+        
+        // 🌟 Inyección Ficha Técnica (Nuevos campos)
+        document.getElementById('edit_brand').value = item.brand || '';
+        document.getElementById('edit_model').value = item.model || '';
+        document.getElementById('edit_serial').value = item.serial_number || '';
+        document.getElementById('edit_specs').value = item.technical_specs || '';
+        document.getElementById('edit_po').value = item.purchase_order || '';
+        document.getElementById('edit_supplier').value = item.supplier || '';
+
+        // Finanzas y Cantidades
+        document.getElementById('edit_unit').value = item.unit_of_measure;
+        document.getElementById('edit_unit_price').value = parseFloat(item.unit_price || 0).toFixed(2);
+        document.getElementById('edit_current_stock').value = item.current_stock;
+        document.getElementById('edit_min_stock').value = item.minimum_stock;
+
+        if(modal) modal.style.display = 'flex';
+        
+    } catch (error) {
+        console.error("Error decodificando datos del artículo:", error);
+        alert("No se pudieron cargar los datos del material.");
+    }
+}
+
+function cerrarModalEditar() {
+    const modal = document.getElementById('modal_editar_material');
+    if (modal) {
+        modal.style.display = 'none';
+        document.getElementById('form_editar_material').reset();
+    }
+}
+
+/**
+ * ==========================================
+ * LÓGICA DEL MODAL DE ELIMINACIÓN
+ * ==========================================
  */
 function solicitarConfirmacionEliminar(id, sku) {
     try {
@@ -17,13 +154,8 @@ function solicitarConfirmacionEliminar(id, sku) {
         const txtSku = document.getElementById('sku_target_modal');
         
         if (modal && txtSku) {
-            // Guardamos el ID en la variable de control
             materialIdSeleccionadoParaEliminar = id;
-            
-            // Inyectamos el SKU en el texto para que el usuario esté seguro de qué borra
             txtSku.textContent = sku;
-            
-            // Mostramos el modal usando flex para centrarlo perfectamente
             modal.style.display = 'flex';
         }
     } catch (error) {
@@ -31,24 +163,16 @@ function solicitarConfirmacionEliminar(id, sku) {
     }
 }
 
-/**
- * Cierra el modal de eliminación de forma segura y limpia la memoria
- */
 function cerrarModalEliminar() {
     const modal = document.getElementById('modal_confirmar_eliminar');
     if (modal) {
         modal.style.display = 'none';
-        materialIdSeleccionadoParaEliminar = null; // Limpieza de seguridad
+        materialIdSeleccionadoParaEliminar = null; 
     }
 }
 
-/**
- * Envía la instrucción de borrado final hacia el backend de PHP
- */
 function ejecutarEliminacionBackend() {
     if (materialIdSeleccionadoParaEliminar) {
-        
-        // 🛡️ CÓDIGO LIMPIO: Creamos un formulario virtual para enviar la petición POST
         const form = document.createElement('form');
         form.method = 'POST';
         form.action = '../actions/inventario/eliminar_material.php';
@@ -60,77 +184,6 @@ function ejecutarEliminacionBackend() {
 
         form.appendChild(inputId);
         document.body.appendChild(form);
-
-        // Disparamos la petición al backend
         form.submit();
-    }
-}
-
-/**
- * ==========================================
- * LÓGICA DEL MODAL DE EDICIÓN
- * ==========================================
- */
-
-/**
- * Lee los datos de la fila de la tabla y los inyecta en el formulario del modal
- * @param {number} id - El ID del material en la base de datos
- * @param {HTMLElement} btnElement - El botón que disparó el evento (para ubicar la fila)
- */
-function editarMaterial(id, btnElement) {
-    try {
-        const modal = document.getElementById('modal_editar_material');
-        
-        // Buscamos el elemento "tr" (la fila entera) a la que pertenece el botón
-        const fila = btnElement.closest('tr');
-        if (!fila) return;
-
-        // Extraemos los datos crudos del HTML de la tabla
-        const sku = fila.querySelector('.badge-sku').textContent.trim();
-        // La descripción es el texto del tercer 'td' (índice 2)
-        const descripcion = fila.querySelectorAll('td')[2].textContent.trim();
-        const ubicacion = fila.querySelectorAll('td')[3].textContent.trim() === 'Sin asignar' ? '' : fila.querySelectorAll('td')[3].textContent.trim();
-        const stockMinimo = fila.querySelectorAll('td')[4].textContent.trim();
-        
-        // El stock actual y la unidad están juntos en el mismo 'td', los separamos
-        const tdStock = fila.querySelectorAll('td')[5];
-        const stockActual = tdStock.querySelector('span:first-child').textContent.trim();
-        const unidad = tdStock.querySelector('span:last-child').textContent.trim();
-
-        // El tipo (INVENTARIO GENERAL o CONSUMIBLE GENERAL) lo sacamos de las clases de la fila
-        let tipo = "INVENTARIO GENERAL";
-        if (fila.classList.contains('filter-consumible')) {
-            tipo = "CONSUMIBLE GENERAL";
-        }
-
-        // =====================================
-        // INYECCIÓN DE DATOS EN EL FORMULARIO
-        // =====================================
-        document.getElementById('edit_item_id').value = id;
-        document.getElementById('edit_sku').value = sku;
-        document.getElementById('edit_modal_sku_subtitle').textContent = sku;
-        document.getElementById('edit_description').value = descripcion;
-        document.getElementById('edit_type').value = tipo;
-        document.getElementById('edit_location').value = ubicacion;
-        document.getElementById('edit_unit').value = unidad;
-        document.getElementById('edit_current_stock').value = stockActual;
-        document.getElementById('edit_min_stock').value = stockMinimo;
-
-        // Mostramos el modal
-        if(modal) modal.style.display = 'flex';
-        
-    } catch (error) {
-        console.error("Error extrayendo datos para edición:", error);
-    }
-}
-
-/**
- * Cierra el modal de edición
- */
-function cerrarModalEditar() {
-    const modal = document.getElementById('modal_editar_material');
-    if (modal) {
-        modal.style.display = 'none';
-        document.getElementById('form_editar_material').reset();
     }
 }

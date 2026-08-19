@@ -28,8 +28,10 @@
     </div>
     <?php endif; ?>
 
+    <!-- 🌟 MODAL DE EDICIÓN ACTUALIZADO (Sin foto, centrado y limpio) -->
     <div id="modal_editar_material" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
-        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; width: 90%; max-width: 800px; max-height: 90vh; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); animation: modalFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;">
+        <!-- Cambié el max-width de 850 a 750px para que el formulario no quede tan estirado al quitar la foto -->
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; width: 90%; max-width: 750px; max-height: 90vh; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); animation: modalFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;">
             
             <div style="padding: 1.5rem 2rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.01);">
                 <div style="display: flex; align-items: center; gap: 0.75rem;">
@@ -41,27 +43,12 @@
                         <p style="margin: 0; font-size: 0.85rem; color: var(--text-muted); font-family: monospace;" id="edit_modal_sku_subtitle">---</p>
                     </div>
                 </div>
-                <button onclick="cerrarModalEditar()" style="background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 0.5rem; border-radius: 50%; transition: background 0.2s;" onmouseover="this.style.background='rgba(0,0,0,0.05)'" onmouseout="this.style.background='none'">
+                <button type="button" onclick="cerrarModalEditar()" style="background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 0.5rem; border-radius: 50%; transition: background 0.2s;" onmouseover="this.style.background='rgba(0,0,0,0.05)'" onmouseout="this.style.background='none'">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </div>
 
             <div style="display: flex; flex: 1; overflow-y: auto;">
-                
-                <div style="width: 35%; background: rgba(0,0,0,0.02); border-right: 1px solid var(--border-color); padding: 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;">
-                    <div style="width: 100%; aspect-ratio: 1/1; background: var(--bg-body); border: 2px dashed var(--border-color); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); position: relative; overflow: hidden;">
-                        
-                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 0.5rem; opacity: 0.5;"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-                        <span style="font-size: 0.85rem; text-align: center; padding: 0 1rem;">Fotografía no disponible</span>
-                        
-                        <button type="button" style="position: absolute; bottom: 1rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 0.4rem 1rem; font-size: 0.8rem; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; box-shadow: 0 2px 5px rgba(0,0,0,0.05); color: var(--text-main);">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-                            Actualizar Foto
-                        </button>
-                    </div>
-                    <p style="font-size: 0.75rem; color: var(--text-muted); text-align: center; margin: 0;">Formatos soportados: JPG, PNG, WEBP (Max 2MB)</p>
-                </div>
-
                 <div style="flex: 1; padding: 2rem;">
                     <form id="form_editar_material" action="../actions/inventario/editar_material.php" method="POST">
                         <input type="hidden" name="edit_item_id" id="edit_item_id">
@@ -69,7 +56,6 @@
                         <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem; margin-bottom: 1.5rem;">
                             <div>
                                 <label for="edit_sku" class="font-medium" style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem;">Código SKU</label>
-                                
                                 <input type="text" name="edit_sku" id="edit_sku" class="modern-input" required style="font-family: monospace; background: rgba(0,0,0,0.02); cursor: not-allowed;" readonly title="El SKU no se puede modificar por seguridad.">
                             </div>
                             <div>
@@ -82,13 +68,49 @@
                             <div>
                                 <label for="edit_type" class="font-medium" style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem;">Clasificación</label>
                                 <select name="edit_type" id="edit_type" class="modern-input" required>
-                                    <option value="INVENTARIO GENERAL">Inventario General</option>
-                                    <option value="CONSUMIBLE GENERAL">Consumible General</option>
+                                    <option value="INVENTARIO GENERAL">INVENTARIO GENERAL</option>
+                                    <option value="CONSUMIBLE GENERAL">CONSUMIBLE GENERAL</option>
+                                    <option value="EQUIPO">EQUIPO</option>
+                                    <option value="HERRAMIENTA">HERRAMIENTA</option>
+                                    <option value="MAQUINA">MAQUINA</option>
                                 </select>
                             </div>
                             <div>
                                 <label for="edit_location" class="font-medium" style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem;">Ubicación Física</label>
                                 <input type="text" name="edit_location" id="edit_location" class="modern-input" placeholder="Ej. Estante A-3">
+                            </div>
+                        </div>
+
+                        <!-- 🌟 SECCIÓN: Ficha Técnica (Maquinaria/Equipo) -->
+                        <div style="background: rgba(46, 49, 146, 0.03); border: 1px dashed rgba(46, 49, 146, 0.2); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                            <h4 style="margin-top: 0; margin-bottom: 1rem; font-size: 0.9rem; color: var(--prosime-blue);">Ficha Técnica (Maquinaria/Equipo)</h4>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                                <div>
+                                    <label class="font-medium" style="display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Marca:</label>
+                                    <input type="text" name="edit_brand" id="edit_brand" class="modern-input">
+                                </div>
+                                <div>
+                                    <label class="font-medium" style="display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Modelo:</label>
+                                    <input type="text" name="edit_model" id="edit_model" class="modern-input">
+                                </div>
+                                <div>
+                                    <label class="font-medium" style="display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">No. de Serie:</label>
+                                    <input type="text" name="edit_serial" id="edit_serial" class="modern-input">
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem;">
+                                <div>
+                                    <label class="font-medium" style="display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Características:</label>
+                                    <input type="text" name="edit_specs" id="edit_specs" class="modern-input">
+                                </div>
+                                <div>
+                                    <label class="font-medium" style="display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">O.C.:</label>
+                                    <input type="text" name="edit_po" id="edit_po" class="modern-input">
+                                </div>
+                                <div>
+                                    <label class="font-medium" style="display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Proveedor:</label>
+                                    <input type="text" name="edit_supplier" id="edit_supplier" class="modern-input">
+                                </div>
                             </div>
                         </div>
 
@@ -122,7 +144,7 @@
                             </div>
                         </div>
 
-                        <div style="background: rgba(245, 158, 11, 0.05); border: 1px solid rgba(245, 158, 11, 0.2); padding: 1rem; border-radius: 8px; margin-bottom: 2rem; display: flex; gap: 0.75rem;">
+                        <div style="background: rgba(245, 158, 11, 0.05); border: 1px solid rgba(245, 158, 11, 0.2); padding: 1rem; border-radius: 8px; margin-bottom: 1rem; display: flex; gap: 0.75rem;">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 0.1rem;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <p style="margin: 0; font-size: 0.85rem; color: #b45309; line-height: 1.4;">
                                 <strong>Nota de Auditoría:</strong> Modificar el <em>Stock Actual</em> directamente desde esta pantalla es una operación administrativa excepcional. Para ingresos regulares de almacén, utilice la pantalla de "Entrada Stock".

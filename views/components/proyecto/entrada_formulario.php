@@ -1,105 +1,82 @@
 <div id="tab_entrada" class="tab-content-project" style="display: none;">
-    <div class="metric-card" style="max-width: 800px; margin: 0 auto; padding: 2rem;">
+    <div class="metric-card" style="max-width: 800px; margin: 0 auto;">
         
         <div class="text-center" style="margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border-color);">
             <div style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; background-color: rgba(46, 49, 146, 0.08); color: var(--prosime-blue); border-radius: 16px; margin-bottom: 1rem;">
-                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m7.5 4.27 9 5.15"/>
-                    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
-                    <path d="m3.3 7 8.7 5 8.7-5"/>
-                    <path d="M12 22V12"/>
-                </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
             </div>
-            
-            <h1 class="apple-display-lg" style="margin-bottom: 0.5rem; font-size: 28px;">Ingreso de Material</h1>
+            <h2 class="apple-display-lg" style="margin-bottom: 0.5rem; font-size: 24px;">Ingreso de Material</h2>
             <p class="text-muted" style="margin: 0; font-size: 15px;">Surtir mercancía, alta de nuevos artículos y ajustes en este contenedor.</p>
         </div>
 
-        <?php if (isset($_SESSION['mensaje_error'])): ?>
-            <div class="auto-dismiss-alert text-danger" style="background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-weight: 500;">
-                <?= htmlspecialchars($_SESSION['mensaje_error']) ?>
-            </div>
-            <?php unset($_SESSION['mensaje_error']); ?>
-        <?php endif; ?>
-        
-        <?php if (isset($_SESSION['mensaje_exito'])): ?>
-            <div class="auto-dismiss-alert" style="background: rgba(16, 185, 129, 0.1); color: #059669; border: 1px solid #10b981; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-weight: 500;">
-                <?= htmlspecialchars($_SESSION['mensaje_exito']) ?>
-            </div>
-            <?php unset($_SESSION['mensaje_exito']); ?>
-        <?php endif; ?>
-
         <div style="padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); margin-bottom: 1.5rem; display: flex; justify-content: center;">
-            <div class="apple-segmented-control" style="width: auto; padding: 4px;">
+            <div class="apple-segmented-control">
                 <label class="apple-segment-label">
-                    <input type="radio" name="tipo_entrada_proj" id="op_existente_proj" value="EXISTENTE" checked onchange="toggleEntradaModeProj()">
+                    <input type="radio" name="modo_entrada_proj" id="op_proj_existente" value="EXISTENTE" checked onchange="toggleProjFormMode()">
                     <span class="apple-segment-text">Surtir Existente en Obra</span>
                 </label>
                 <label class="apple-segment-label">
-                    <input type="radio" name="tipo_entrada_proj" id="op_ajuste_proj" value="AJUSTE" onchange="toggleEntradaModeProj()">
+                    <input type="radio" name="modo_entrada_proj" id="op_proj_ajuste" value="AJUSTE" onchange="toggleProjFormMode()">
                     <span class="apple-segment-text">Ajuste / Corrección</span>
                 </label>
                 <label class="apple-segment-label">
-                    <input type="radio" name="tipo_entrada_proj" id="op_nuevo_proj" value="NUEVO" onchange="toggleEntradaModeProj()">
+                    <input type="radio" name="modo_entrada_proj" id="op_proj_nuevo" value="NUEVO" onchange="toggleProjFormMode()">
                     <span class="apple-segment-text">Alta de Nuevo Material</span>
                 </label>
             </div>
         </div>
 
         <form action="../actions/proyectos/procesar_entrada_proyecto.php" method="POST" id="formEntradaProyecto">
-            <input type="hidden" name="project_id" value="<?= $project_id ?>">
+            <input type="hidden" name="project_id" value="<?= htmlspecialchars($project_id) ?>">
             <input type="hidden" name="modo_formulario" id="modo_formulario_proj" value="EXISTENTE">
 
-            <div id="seccion_buscador_proj">
+            <!-- SECCIÓN: BUSCADOR DE MATERIAL EXISTENTE EN PROYECTO -->
+            <div id="seccion_proj_buscador">
                 <div class="form-group mb-4">
                     <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">Buscar Material del Contenedor:</label>
-                    <div class="searchable-dropdown" id="dropdown_material_proyecto">
-                        <div class="dropdown-header modern-input" id="header_material_proyecto" style="padding: 0.75rem 1rem;" onclick="toggleDropdownProyecto()">
-                            <span class="dropdown-selected" id="selected_material_proyecto">Seleccione un material...</span>
+                    <div class="searchable-dropdown" id="dropdown_proj_material">
+                        <div class="dropdown-header modern-input" id="header_proj_material" style="padding: 0.75rem 1rem;">
+                            <span class="dropdown-selected" id="selected_proj_material">Seleccione un material...</span>
                             <span class="dropdown-arrow">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                             </span>
                         </div>
-                        <div class="dropdown-menu" id="menu_material_proyecto">
+                        
+                        <div class="dropdown-menu" id="menu_proj_material">
                             <div class="dropdown-search-box">
-                                <input type="text" id="buscar_material_proyecto" class="dropdown-search-input" placeholder="Buscar SKU o nombre..." autocomplete="off" onkeyup="filtrarDropdownProyecto()">
+                                <input type="text" id="buscar_proj_material" class="dropdown-search-input" placeholder="Buscar SKU o nombre..." autocomplete="off">
                             </div>
-                            <ul id="lista_materiales_proyecto" class="dropdown-options apple-scrollbar">
-                                <?php if(empty($items_proyecto)): ?>
-                                    <div class="dropdown-empty">No hay materiales en este contenedor.</div>
-                                <?php else: ?>
-                                    <?php foreach($items_proyecto as $item): ?>
-                                        <li onclick="seleccionarMaterialProyecto('<?= $item->id ?>', '<?= htmlspecialchars($item->sku . ' - ' . addslashes($item->description)) ?>')">
-                                            <span><strong><?= htmlspecialchars($item->sku) ?></strong> - <?= htmlspecialchars($item->description) ?></span>
-                                        </li>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
+                            <ul id="lista_proj_materiales" class="dropdown-options apple-scrollbar">
+                                <div class="dropdown-empty">Cargando catálogo...</div>
                             </ul>
                         </div>
-                        <input type="hidden" name="item_id_proyecto" id="item_id_proyecto">
+                        <input type="hidden" name="item_id_existente" id="item_id_proj_existente">
                     </div>
                 </div>
             </div>
 
-            <div id="seccion_nuevo_proj" style="display: none;">
+            <!-- SECCIÓN: ALTA DE NUEVO ARTÍCULO -->
+            <div id="seccion_proj_nuevo" style="display: none;">
+                
+                <!-- Bloque 1: Identificación Básica -->
                 <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;" class="mb-4">
                     <div>
-                        <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">Código / SKU:</label>
-                        <input type="text" name="nuevo_sku" class="modern-input" placeholder="Ej. PRJ-010" style="text-transform: uppercase; padding: 0.75rem 1rem;">
+                        <label for="nuevo_sku" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Código / SKU:</label>
+                        <input type="text" name="nuevo_sku" id="nuevo_sku" class="modern-input" placeholder="Ej. HRM-010" style="text-transform: uppercase; padding: 0.75rem 1rem;">
                     </div>
                     <div>
-                        <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">Descripción Completa:</label>
-                        <input type="text" name="nueva_descripcion" class="modern-input" placeholder="Ej. Varilla 3/8" style="padding: 0.75rem 1rem;">
+                        <label for="nueva_descripcion" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Descripción Completa:</label>
+                        <input type="text" name="nueva_descripcion" id="nueva_descripcion" class="modern-input" placeholder="Ej. Esmeriladora Angular Makita" style="padding: 0.75rem 1rem;">
                     </div>
                 </div>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;" class="mb-4">
                     <div>
                         <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">Clasificación:</label>
-                        <select name="nuevo_tipo" class="modern-input" style="padding: 0.75rem 1rem;" required>
+                        <select name="nuevo_tipo" class="modern-input" style="padding: 0.75rem 1rem;">
                             <option value="">Seleccione tipo...</option>
-                            <option value="CONSUMIBLE PROYECTO">CONSUMIBLE PROYECTO</option>
-                            <option value="HERRAMIENTA PROYECTO">HERRAMIENTA PROYECTO</option>
+                            <option value="CONSUMIBLE GENERAL">CONSUMIBLE GENERAL</option>
+                            <option value="INVENTARIO GENERAL">INVENTARIO GENERAL</option>
                             <option value="EQUIPO">EQUIPO</option>
                             <option value="HERRAMIENTA">HERRAMIENTA</option>
                             <option value="MAQUINA">MAQUINA</option>
@@ -109,19 +86,65 @@
                         <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">Unidad de Medida:</label>
                         <select name="nueva_unidad" class="modern-input" style="padding: 0.75rem 1rem;">
                             <option value="">Seleccione UoM...</option>
-                            <option value="PZA">PZA</option><option value="KG">KG</option><option value="LTS">LTS</option><option value="MTS">MTS</option><option value="TRAMO">TRAMO</option><option value="CAJA">CAJA</option>
+                            <option value="PZA">PZA</option>
+                            <option value="KG">KG</option>
+                            <option value="LTS">LTS</option>
+                            <option value="MTS">MTS</option>
+                            <option value="TRAMO">TRAMO</option>
+                            <option value="CAJA">CAJA</option>
+                            <option value="PAR">PAR</option>
                         </select>
                     </div>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;" class="mb-4">
+                <!-- 🌟 Bloque 2: NUEVOS CAMPOS - Control de Maquinaria y Equipo -->
+                <hr style="border: 0; border-top: 1px dashed var(--border-color); margin: 1.5rem 0;">
+                <h4 style="font-size: 0.85rem; color: var(--prosime-blue); text-transform: uppercase; margin-bottom: 1rem; font-weight: 700; letter-spacing: 0.5px;">Control Específico de Maquinaria y Equipo (Opcional)</h4>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem;" class="mb-4">
                     <div>
-                        <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">Precio Unit. ($):</label>
-                        <input type="number" name="nuevo_precio" class="modern-input" placeholder="0.00" min="0" step="0.01" style="padding: 0.75rem 1rem;">
+                        <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">Marca:</label>
+                        <input type="text" name="nueva_marca" class="modern-input" placeholder="Ej. Miller" style="padding: 0.75rem 1rem; text-transform: uppercase;">
                     </div>
                     <div>
-                        <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">Ubicación en Obra:</label>
-                        <input type="text" name="nueva_ubicacion" class="modern-input" placeholder="Ej. Bodega Central" style="padding: 0.75rem 1rem;">
+                        <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">Modelo:</label>
+                        <input type="text" name="nuevo_modelo" class="modern-input" placeholder="Ej. 650" style="padding: 0.75rem 1rem; text-transform: uppercase;">
+                    </div>
+                    <div>
+                        <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">No. de Serie:</label>
+                        <input type="text" name="nuevo_n_serie" class="modern-input" placeholder="Ej. OM-263655M" style="padding: 0.75rem 1rem; text-transform: uppercase;">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1.5rem;" class="mb-4">
+                    <div>
+                        <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">Otras Características Técnicas:</label>
+                        <input type="text" name="nuevas_specs" class="modern-input" placeholder="Ej. Eléctrica 900W, Trifásica" style="padding: 0.75rem 1rem;">
+                    </div>
+                    <div>
+                        <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">Orden de Compra:</label>
+                        <input type="text" name="nueva_oc" class="modern-input" placeholder="Ej. PI10020" style="padding: 0.75rem 1rem; text-transform: uppercase;">
+                    </div>
+                    <div>
+                        <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">Proveedor Origen:</label>
+                        <input type="text" name="nuevo_proveedor_fijo" class="modern-input" placeholder="Ej. Andamios Amarillos" style="padding: 0.75rem 1rem;">
+                    </div>
+                </div>
+                <hr style="border: 0; border-top: 1px dashed var(--border-color); margin: 1.5rem 0;">
+
+                <!-- Bloque 3: Alertas y Ubicación -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem;" class="mb-4">
+                    <div>
+                        <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">Alerta Stock Mínimo:</label>
+                        <input type="number" name="nuevo_minimo" class="modern-input" value="1" min="0" step="0.01" style="padding: 0.75rem 1rem;">
+                    </div>
+                    <div>
+                        <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">Precio Unit. ($):</label>
+                        <input type="number" name="nuevo_precio" class="modern-input" placeholder="0.00" min="0" step="0.01" style="padding: 0.75rem 1rem; border-color: rgba(5, 150, 105, 0.3);">
+                    </div>
+                    <div>
+                        <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">Ubicación (Contenedor):</label>
+                        <input type="text" name="nueva_ubicacion" class="modern-input" placeholder="Ej. Pasillo 1" style="padding: 0.75rem 1rem;">
                     </div>
                 </div>
             </div>
@@ -130,148 +153,138 @@
 
             <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;" class="mb-4">
                 <div>
-                    <label id="label_cantidad_proj" class="font-medium" style="display: block; margin-bottom: 0.5rem; color: #10b981;">Cantidad a Ingresar:</label>
-                    <input type="number" name="cantidad_ingreso" id="cantidad_ingreso_proj" class="modern-input" value="1" min="0.01" step="0.01" required style="padding: 0.75rem 1rem; border-color: #10b981; font-weight: bold; font-size: 1.1rem;">
-                    <span id="help_ajuste_proj" style="display:none; font-size: 0.75rem; color: var(--text-muted); margin-top: 0.4rem;">Usa el signo "menos" (-) para restar piezas (ej: -2).</span>
+                    <label id="label_proj_cantidad" class="font-medium" style="display: block; margin-bottom: 0.5rem; color: #059669;">Cantidad a Ingresar:</label>
+                    <input type="number" name="cantidad_ingreso" id="cantidad_proj_ingreso" class="modern-input" value="1" min="0.01" step="0.01" required style="padding: 0.75rem 1rem; border-color: #059669; font-weight: bold; font-size: 1.1rem;">
+                    <span id="help_proj_ajuste" style="display:none; font-size: 0.75rem; color: var(--text-muted); margin-top: 0.4rem;">Usa el signo "menos" (-) para restar piezas.</span>
                 </div>
                 <div>
-                    <label id="label_notas_proj" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Referencia / Proveedor:</label>
-                    <input type="text" name="notas" id="notas_proj" class="modern-input" placeholder="Ej. Factura A-123" required style="padding: 0.75rem 1rem;">
+                    <label id="label_proj_notas" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Referencia / Proveedor:</label>
+                    <input type="text" name="proveedor_notas" class="modern-input" placeholder="Ej. Traspaso de Almacén General" required style="padding: 0.75rem 1rem;">
                 </div>
             </div>
 
             <div style="display: flex; justify-content: flex-end; align-items: center; gap: 1rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
-                <button type="reset" class="btn-apple-secondary" style="background: #e2e8f0; color: #475569;" onclick="resetDropdownProyecto()">Limpiar</button>
-                <button type="submit" id="btn_submit_proj" class="btn-apple-pill" style="color: #ffffff !important; background-color: #10b981;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.25rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                <button type="reset" class="btn-apple-secondary" style="background: #e2e8f0; color: #475569;" onclick="resetProjHiddenFields()">
+                    Limpiar
+                </button>
+                <button type="submit" class="btn-apple-pill" style="color: #ffffff !important;">
                     Registrar Entrada
                 </button>
             </div>
+            
         </form>
     </div>
 </div>
 
 <script>
-/* =========================================================
-   LÓGICA DEL BUSCADOR DESPLEGABLE (DROPDOWN MODERNO)
-   ========================================================= */
-function toggleDropdownProyecto() {
-    const menu = document.getElementById('menu_material_proyecto');
-    menu.classList.toggle('active');
-    if(menu.classList.contains('active')) {
-        document.getElementById('buscar_material_proyecto').focus();
-    }
-}
+    let allProjectItems = [];
+    const projectId = "<?= $project_id ?>";
 
-function filtrarDropdownProyecto() {
-    const query = document.getElementById('buscar_material_proyecto').value.toLowerCase();
-    const items = document.querySelectorAll('#lista_materiales_proyecto li');
-    items.forEach(item => {
-        const text = item.innerText.toLowerCase();
-        if(text.includes(query)) {
-            item.style.display = 'block';
-        } else {
-            item.style.display = 'none';
-        }
+    document.addEventListener('DOMContentLoaded', () => {
+        fetch(`../actions/proyectos/search_project_items.php?project_id=${projectId}`)
+            .then(res => res.json())
+            .then(data => {
+                allProjectItems = data;
+                renderProjItems(data);
+            });
+
+        // Configuración de Dropdown Custom
+        const header = document.getElementById('header_proj_material');
+        const menu = document.getElementById('menu_proj_material');
+        const search = document.getElementById('buscar_proj_material');
+
+        header.addEventListener('click', () => {
+            menu.classList.toggle('show');
+            header.classList.toggle('active');
+            if(menu.classList.contains('show')) search.focus();
+        });
+
+        search.addEventListener('input', (e) => {
+            const v = e.target.value.toLowerCase();
+            const filtered = allProjectItems.filter(item => item.sku.toLowerCase().includes(v) || item.description.toLowerCase().includes(v));
+            renderProjItems(filtered);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!header.contains(e.target) && !menu.contains(e.target)) {
+                menu.classList.remove('show');
+                header.classList.remove('active');
+            }
+        });
     });
-}
 
-function seleccionarMaterialProyecto(id, text) {
-    document.getElementById('item_id_proyecto').value = id;
-    document.getElementById('selected_material_proyecto').innerText = text;
-    document.getElementById('selected_material_proyecto').style.color = 'var(--text-main)';
-    document.getElementById('menu_material_proyecto').classList.remove('active');
-    document.getElementById('header_material_proyecto').classList.remove('input-error');
-}
-
-function resetDropdownProyecto() {
-    document.getElementById('selected_material_proyecto').innerText = 'Seleccione un material...';
-    document.getElementById('selected_material_proyecto').style.color = 'var(--text-muted)';
-    document.getElementById('item_id_proyecto').value = '';
-}
-
-// Cerrar dropdown al dar clic fuera
-document.addEventListener('click', function(e) {
-    const dropdown = document.getElementById('dropdown_material_proyecto');
-    if (dropdown && !dropdown.contains(e.target)) {
-        const menu = document.getElementById('menu_material_proyecto');
-        if (menu) menu.classList.remove('active');
-    }
-});
-
-/* =========================================================
-   LÓGICA DE COLORES Y PESTAÑAS DINÁMICAS
-   ========================================================= */
-function toggleEntradaModeProj() {
-    const modo = document.querySelector('input[name="tipo_entrada_proj"]:checked').value;
-    document.getElementById('modo_formulario_proj').value = modo;
-    
-    const divBuscador = document.getElementById('seccion_buscador_proj');
-    const divNuevo = document.getElementById('seccion_nuevo_proj');
-    
-    // Elementos UI que cambian de color / texto
-    const cantLabel = document.getElementById('label_cantidad_proj');
-    const cantInput = document.getElementById('cantidad_ingreso_proj');
-    const helpAjuste = document.getElementById('help_ajuste_proj');
-    const notasLabel = document.getElementById('label_notas_proj');
-    const btnSubmit = document.getElementById('btn_submit_proj');
-    
-    if (modo === 'EXISTENTE' || modo === 'AJUSTE') {
-        divBuscador.style.display = 'block';
-        divNuevo.style.display = 'none';
-        document.getElementById('item_id_proyecto').setAttribute('required', 'required');
-        
-        document.querySelector('input[name="nuevo_sku"]').removeAttribute('required');
-        document.querySelector('input[name="nueva_descripcion"]').removeAttribute('required');
-        
-        if (modo === 'AJUSTE') {
-            // DISEÑO NARANJA PARA AJUSTES
-            cantLabel.innerText = "Cantidad a Ajustar:";
-            cantLabel.style.color = "#f59e0b";
-            cantInput.style.borderColor = "#f59e0b";
-            cantInput.removeAttribute('min');
-            helpAjuste.style.display = 'block';
-            notasLabel.innerText = "Motivo del Ajuste:";
-            btnSubmit.style.backgroundColor = "#f59e0b";
-            btnSubmit.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.25rem;"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21v-5h5"/></svg> Registrar Ajuste`;
-        } else {
-            // DISEÑO VERDE PARA SURTIR
-            cantLabel.innerText = "Cantidad a Ingresar:";
-            cantLabel.style.color = "#10b981"; 
-            cantInput.style.borderColor = "#10b981";
-            cantInput.setAttribute('min', '0.01');
-            helpAjuste.style.display = 'none';
-            notasLabel.innerText = "Referencia / Proveedor:";
-            btnSubmit.style.backgroundColor = "#10b981";
-            btnSubmit.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.25rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Registrar Entrada`;
+    function renderProjItems(data) {
+        const list = document.getElementById('lista_proj_materiales');
+        list.innerHTML = '';
+        if (data.length === 0) {
+            list.innerHTML = '<div class="dropdown-empty">No se encontraron materiales.</div>';
+            return;
         }
-    } else {
-        // DISEÑO AZUL PARA ALTA DE NUEVO MATERIAL
-        divBuscador.style.display = 'none';
-        divNuevo.style.display = 'block';
-        document.getElementById('item_id_proyecto').removeAttribute('required');
-        
-        document.querySelector('input[name="nuevo_sku"]').setAttribute('required', 'required');
-        document.querySelector('input[name="nueva_descripcion"]').setAttribute('required', 'required');
-        
-        cantLabel.innerText = "Stock Inicial:";
-        cantLabel.style.color = "#3b82f6"; 
-        cantInput.style.borderColor = "#3b82f6";
-        cantInput.setAttribute('min', '0');
-        helpAjuste.style.display = 'none';
-        notasLabel.innerText = "Notas Adicionales:";
-        btnSubmit.style.backgroundColor = "#3b82f6";
-        btnSubmit.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.25rem;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Crear Material`;
+        data.forEach(item => {
+            const li = document.createElement('li');
+            li.innerHTML = `<div style="display: flex; justify-content: space-between; width: 100%;">
+                <span><span class="badge-sku">${item.sku}</span> ${item.description}</span>
+                <span style="color: var(--color-success); font-weight:bold; font-size: 0.85rem;">Stock: ${item.current_stock} ${item.unit_of_measure}</span>
+            </div>`;
+            li.addEventListener('click', () => {
+                document.getElementById('selected_proj_material').textContent = `${item.sku} - ${item.description}`;
+                document.getElementById('selected_proj_material').style.color = 'var(--text-main)';
+                document.getElementById('item_id_proj_existente').value = item.id;
+                document.getElementById('menu_proj_material').classList.remove('show');
+                document.getElementById('header_proj_material').classList.remove('active');
+            });
+            list.appendChild(li);
+        });
     }
-}
 
-// Validación antes de enviar (Asegura que eligan una opción del menú)
-document.getElementById('formEntradaProyecto').addEventListener('submit', function(e) {
-    const modo = document.getElementById('modo_formulario_proj').value;
-    if ((modo === 'EXISTENTE' || modo === 'AJUSTE') && document.getElementById('item_id_proyecto').value === '') {
-        e.preventDefault();
-        alert('Por favor seleccione un material de la lista.');
-        document.getElementById('header_material_proyecto').classList.add('input-error');
+    function toggleProjFormMode() {
+        const mode = document.querySelector('input[name="modo_entrada_proj"]:checked').value;
+        const formInputMode = document.getElementById('modo_formulario_proj');
+        const secBuscador = document.getElementById('seccion_proj_buscador');
+        const secNuevo = document.getElementById('seccion_proj_nuevo');
+        
+        const lblCantidad = document.getElementById('label_proj_cantidad');
+        const inputCantidad = document.getElementById('cantidad_proj_ingreso');
+        const helpAjuste = document.getElementById('help_proj_ajuste');
+        const lblNotas = document.getElementById('label_proj_notas');
+
+        formInputMode.value = mode;
+
+        if (mode === 'EXISTENTE') {
+            secBuscador.style.display = 'block';
+            secNuevo.style.display = 'none';
+            lblCantidad.textContent = 'Cantidad a Surtir:';
+            lblCantidad.style.color = '#059669';
+            inputCantidad.style.borderColor = '#059669';
+            inputCantidad.min = '0.01';
+            helpAjuste.style.display = 'none';
+            lblNotas.textContent = 'Referencia de Salida (Almacén General):';
+
+        } else if (mode === 'AJUSTE') {
+            secBuscador.style.display = 'block';
+            secNuevo.style.display = 'none';
+            lblCantidad.textContent = 'Ajustar (+/-):';
+            lblCantidad.style.color = '#d97706';
+            inputCantidad.style.borderColor = '#d97706';
+            inputCantidad.removeAttribute('min');
+            helpAjuste.style.display = 'block';
+            lblNotas.textContent = 'Motivo del Ajuste (Obligatorio):';
+
+        } else if (mode === 'NUEVO') {
+            secBuscador.style.display = 'none';
+            secNuevo.style.display = 'block';
+            lblCantidad.textContent = 'Stock Inicial (Contenedor):';
+            lblCantidad.style.color = '#2563eb';
+            inputCantidad.style.borderColor = '#2563eb';
+            inputCantidad.min = '0';
+            helpAjuste.style.display = 'none';
+            lblNotas.textContent = 'Proveedor / Notas de Alta:';
+        }
     }
-});
+
+    function resetProjHiddenFields() {
+        document.getElementById('item_id_proj_existente').value = '';
+        document.getElementById('selected_proj_material').textContent = 'Seleccione un material...';
+        document.getElementById('selected_proj_material').style.color = '#9ca3af';
+    }
 </script>
