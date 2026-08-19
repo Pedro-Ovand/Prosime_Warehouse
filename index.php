@@ -18,7 +18,17 @@ unset($_SESSION['login_error']);
     <title>Acceso - Prosime Industrial</title>
     
     <link rel="stylesheet" href="public/css/variables.css">
+    
+    <link rel="stylesheet" href="public/css/main.css">
+    
     <link rel="stylesheet" href="public/css/login.css">
+
+    <style>
+        body {
+            background-color: #ffffff !important;
+            display: block !important;
+        }
+    </style>
 </head>
 <body>
 
