@@ -31,20 +31,7 @@ try {
                 <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
             </div>
             <h1 class="apple-display-lg" style="margin-bottom: 0.5rem; font-size: 28px;">Ventanilla Operativa</h1>
-            <p class="text-muted" style="margin: 0; font-size: 15px;">Registro de salida de herramientas y entrega de consumibles.</p>
-        </div>
-
-        <div style="padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); margin-bottom: 1.5rem; display: flex; justify-content: center;">
-            <div class="apple-segmented-control">
-                <label class="apple-segment-label">
-                    <input type="radio" name="tipo_operacion" id="op_prestamo" value="PRESTAMO" checked onchange="toggleFormMode()">
-                    <span class="apple-segment-text">Herramienta General</span>
-                </label>
-                <label class="apple-segment-label">
-                    <input type="radio" name="tipo_operacion" id="op_consumible" value="CONSUMIBLE" onchange="toggleFormMode()">
-                    <span class="apple-segment-text">Consumible</span>
-                </label>
-            </div>
+            <p class="text-muted" style="margin: 0; font-size: 15px;">Registro de salida unificado (Herramientas y Consumibles).</p>
         </div>
 
         <form action="../actions/despachos/procesar_salida.php" method="POST" id="formVentanilla">
@@ -93,10 +80,10 @@ try {
                 </div>
             </div>
 
-            <div class="grid-form-inline mb-4">
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;" class="mb-4">
                 <div>
                     <label for="cantidad" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Cantidad:</label>
-                    <input type="number" name="cantidad" id="cantidad" class="modern-input" placeholder="Ej. 1" min="1" required style="padding: 0.75rem 1rem;">
+                    <input type="number" name="cantidad" id="cantidad" class="modern-input" placeholder="Ej. 1" min="0.01" step="any" required style="padding: 0.75rem 1rem;">
                 </div>
                 <div>
                     <label for="proyecto" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Proyecto / Destino (Opcional):</label>
@@ -115,7 +102,7 @@ try {
                 <label for="fecha_esperada" class="font-medium" style="display: block; margin-bottom: 0.5rem; color: #d97706;">
                     <span style="display: inline-flex; align-items: center; gap: 0.4rem;">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-                        Fecha esperada de devolución:
+                        Fecha esperada de devolución (Opcional):
                     </span>
                 </label>
                 <input type="datetime-local" name="expected_return_date" id="fecha_esperada" class="modern-input text-placeholder" style="padding: 0.75rem 1rem;" onchange="this.classList.toggle('text-placeholder', this.value === '')">
@@ -156,7 +143,6 @@ try {
 <style>
     @keyframes modalPulse { 0% { opacity: 0; transform: scale(0.9); } 50% { transform: scale(1.02); } 100% { opacity: 1; transform: scale(1); } }
     
-    /* Nueva regla: Fuerza el color gris para campos opcionales que están vacíos */
     input.text-placeholder, select.text-placeholder {
         color: #9ca3af !important;
     }
