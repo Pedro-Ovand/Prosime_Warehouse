@@ -83,7 +83,7 @@ El sistema opera sobre una base de datos relacional en MySQL compuesta por las s
 
 1. **Clonar el repositorio** dentro de la carpeta raíz de tu servidor local (`htdocs` en XAMPP o `www` en Laragon):
    ```bash
-   git clone [https://github.com/Pedro-Ovand/Prosime_Warehouse.git](https://github.com/Pedro-Ovand/Prosime_Warehouse.git)
+   git clone (https://github.com/Pedro-Ovand/Prosime_Warehouse.git)
    ```
 2. **Importar la base de datos** en phpMyAdmin o desde consola MySQL.
 3. **Configurar las credenciales** en `config/database.php` (host, nombre de base de datos, usuario y contraseña).
