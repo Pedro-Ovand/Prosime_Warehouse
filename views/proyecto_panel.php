@@ -29,7 +29,6 @@ try {
         throw new Exception("El proyecto solicitado no existe en el sistema.");
     }
 
-    // 🌟 ACTUALIZACIÓN: Traemos TODAS las columnas, incluyendo las de maquinaria
     $stmtItems = $conn->prepare("SELECT * FROM project_items WHERE project_id = ? ORDER BY description ASC");
     $stmtItems->execute([$project_id]);
     $items_proyecto = $stmtItems->fetchAll(PDO::FETCH_OBJ);
@@ -262,7 +261,6 @@ try {
             document.querySelectorAll('.tab-content-project').forEach(content => content.style.display = 'none');
             document.getElementById('tab_' + targetTab).style.display = 'block';
             
-            // Gestionar visibilidad del buscador de manera inteligente
             const buscador = document.getElementById('buscador_container');
             if(targetTab === 'inventario') {
                 buscador.style.visibility = 'visible';
@@ -299,7 +297,6 @@ try {
             document.getElementById('edit_proj_type').value = item.type;
             document.getElementById('edit_proj_location').value = item.location || '';
             
-            // Ficha Técnica
             document.getElementById('edit_proj_brand').value = item.brand || '';
             document.getElementById('edit_proj_model').value = item.model || '';
             document.getElementById('edit_proj_serial').value = item.serial_number || '';
@@ -307,7 +304,6 @@ try {
             document.getElementById('edit_proj_po').value = item.purchase_order || '';
             document.getElementById('edit_proj_supplier').value = item.supplier || '';
             
-            // Finanzas y Cantidades
             document.getElementById('edit_proj_unit').value = item.unit_of_measure;
             document.getElementById('edit_proj_price').value = parseFloat(item.unit_price || 0).toFixed(2);
             document.getElementById('edit_proj_stock').value = item.current_stock;

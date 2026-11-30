@@ -81,7 +81,7 @@
                             </div>
                         </div>
 
-                        <!-- SECCIÓN: Ficha Técnica (Maquinaria/Equipo) -->
+                        
                         <div style="background: rgba(46, 49, 146, 0.03); border: 1px dashed rgba(46, 49, 146, 0.2); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
                             <h4 style="margin-top: 0; margin-bottom: 1rem; font-size: 0.9rem; color: var(--prosime-blue);">Ficha Técnica (Maquinaria/Equipo)</h4>
                             <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">

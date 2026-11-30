@@ -21,22 +21,17 @@
     
     --fuente: 'Segoe UI', system-ui, -apple-system, sans-serif;
     
-    /* --- ESTADOS GLOBALES --- */
     --color-danger: #ef4444;
     --color-success: #10b981;
     --color-warning: #f59e0b;
     --color-info: #3b82f6;
 
-    
     --z-navbar: 50;
     --z-dropdown: 100;
     --z-mobile-menu: 150;
     --z-modal: 9999;
-
-    
 }
 
-/* --- MODO OSCURO (Se activa dinámicamente) --- */
 body.dark-theme {
     --bg-page: #0b0f19;
     --bg-nav: rgba(11, 15, 25, 0.85);

@@ -94,7 +94,6 @@ function renderMaterialItemConUnidad(item, plainText = false) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Auto-ocultar banners
     const alerts = document.querySelectorAll('.auto-dismiss-alert');
     alerts.forEach(alert => {
         setTimeout(() => {
@@ -104,10 +103,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 4000);
     });
     
-    // 2. Inicializar el modo de formulario
     toggleEntradaMode();
 
-    // 3. Inicializar el buscador de la ventanilla
     if(typeof setupSearchableDropdown === 'function') {
         setupSearchableDropdown(
             'dropdown_material_entrada', 'header_material_entrada', 'selected_material_entrada', 

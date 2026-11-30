@@ -189,7 +189,6 @@ try {
 </div>
 
 <style>
-    /* Grid de proyectos: 1 columna en móvil, múltiples en pantallas más grandes */
     .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1.5rem; }
     
     .project-card { 
@@ -285,7 +284,6 @@ try {
         });
     }
 
-    // Auto-ocultar alertas
     document.addEventListener('DOMContentLoaded', () => {
         const alerts = document.querySelectorAll('.auto-dismiss-alert');
         alerts.forEach(alert => {

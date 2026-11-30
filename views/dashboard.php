@@ -14,7 +14,6 @@ try {
     $dbConfig = new Database();
     $conn = $dbConfig->getConnection();
 
-    // 1. Herramientas en Campo (Retenidas) - Usamos fetchColumn para evitar errores si está vacío
     $stmtRetenidas = $conn->query("SELECT COUNT(id) FROM transactions WHERE tool_status = 'RETENIDO'");
     $herramientasRetenidas = $stmtRetenidas->fetchColumn() ?: 0;
 
@@ -32,7 +31,7 @@ try {
 
     
     $stmtReabastecimiento = $conn->query("SELECT sku, description, current_stock, minimum_stock, location FROM items WHERE current_stock <= minimum_stock LIMIT 4");
-    $reabastecimiento = $stmtReabastecimiento->fetchAll(PDO::FETCH_OBJ); // Usamos FETCH_OBJ para que funcione el $item->sku en el HTML
+    $reabastecimiento = $stmtReabastecimiento->fetchAll(PDO::FETCH_OBJ);
 
     
     $queryFeed = "
@@ -55,7 +54,6 @@ try {
     $errorDashboard = "Error conectando a la base de datos.";
 }
 
-// Función helper para emular el formato de tiempo
 function formatTimeAgo($datetime) {
     if (!$datetime) return 'Desconocido';
     $time = strtotime($datetime);

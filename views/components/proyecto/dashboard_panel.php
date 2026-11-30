@@ -14,32 +14,26 @@ $projReabastecimiento = [];
 $projFeedLogs = [];
 
 try {
-    // 1. Herramientas actualmente retenidas en esta obra específica
     $stmtRet = $conn->prepare("SELECT COUNT(id) FROM transactions WHERE project_id = ? AND tool_status = 'RETENIDO'");
     $stmtRet->execute([$project_id]);
     $projRetenidas = $stmtRet->fetchColumn() ?: 0;
 
-    // 2. Alertas de vencimiento de herramientas asignadas a esta obra
     $stmtVen = $conn->prepare("SELECT COUNT(id) FROM transactions WHERE project_id = ? AND tool_status = 'RETENIDO' AND expected_return_date < NOW()");
     $stmtVen->execute([$project_id]);
     $projVencidas = $stmtVen->fetchColumn() ?: 0;
 
-    // 3. Materiales del contenedor en stock crítico o agotados
     $stmtCri = $conn->prepare("SELECT COUNT(id) FROM project_items WHERE project_id = ? AND current_stock <= minimum_stock AND minimum_stock > 0");
     $stmtCri->execute([$project_id]);
     $projStockCritico = $stmtCri->fetchColumn() ?: 0;
 
-    // 4. Total de transacciones ejecutadas en el contenedor durante el día actual
     $stmtHoyProj = $conn->prepare("SELECT COUNT(id) FROM transactions WHERE project_id = ? AND DATE(transaction_date) = CURDATE()");
     $stmtHoyProj->execute([$project_id]);
     $projMovimientosHoy = $stmtHoyProj->fetchColumn() ?: 0;
 
-    // 5. Lista de materiales que requieren reabastecimiento urgente en la obra
     $stmtReab = $conn->prepare("SELECT sku, description, current_stock, minimum_stock FROM project_items WHERE project_id = ? AND current_stock <= minimum_stock LIMIT 4");
     $stmtReab->execute([$project_id]);
     $projReabastecimiento = $stmtReab->fetchAll(PDO::FETCH_OBJ);
 
-    // 6. Historial de los últimos 8 eventos ocurridos exclusivamente en este proyecto
     $queryProjFeed = "
         SELECT t.transaction_type, t.quantity, t.transaction_date, 
                COALESCE(pi.sku, i.sku) AS sku, 

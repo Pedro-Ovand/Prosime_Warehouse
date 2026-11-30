@@ -18,13 +18,11 @@ if (!$project_id || !$item_id) {
 }
 
 try {
-    // Recolectar datos
     $description = isset($_POST['description']) ? htmlspecialchars(trim($_POST['description'])) : '';
     $type = isset($_POST['type']) ? trim($_POST['type']) : 'INVENTARIO GENERAL';
     $unit = isset($_POST['unit_of_measure']) ? trim($_POST['unit_of_measure']) : 'PZA';
     $location = isset($_POST['location']) ? htmlspecialchars(trim($_POST['location'])) : '';
     
-    // Ficha técnica (Nuevos campos)
     $brand = !empty($_POST['brand']) ? strtoupper(htmlspecialchars(trim($_POST['brand']))) : null;
     $model = !empty($_POST['model']) ? strtoupper(htmlspecialchars(trim($_POST['model']))) : null;
     $serial = !empty($_POST['serial_number']) ? strtoupper(htmlspecialchars(trim($_POST['serial_number']))) : null;
@@ -32,7 +30,6 @@ try {
     $po = !empty($_POST['purchase_order']) ? strtoupper(htmlspecialchars(trim($_POST['purchase_order']))) : null;
     $supplier = !empty($_POST['supplier']) ? htmlspecialchars(trim($_POST['supplier'])) : null;
 
-    // Números
     $price = filter_input(INPUT_POST, 'unit_price', FILTER_VALIDATE_FLOAT) ?: 0.00;
     $current = filter_input(INPUT_POST, 'current_stock', FILTER_VALIDATE_FLOAT) ?: 0.00;
     $min = filter_input(INPUT_POST, 'minimum_stock', FILTER_VALIDATE_FLOAT) ?: 0.00;

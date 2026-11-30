@@ -111,13 +111,11 @@
                     <?php else: foreach($usuarios as $usu): 
                         $isActivo = ($usu->is_active == 1);
                         
-                        // 🛡️ Lógica de colores por Rol
                         $rolColor = 'color: var(--prosime-blue);';
                         if($usu->role === 'SUPER_ADMIN') $rolColor = 'color: #dc2626;';
                         if($usu->role === 'ADMIN') $rolColor = 'color: #ea580c;';
                         if($usu->role === 'VISUALIZADOR') $rolColor = 'color: #16a34a;';
                         
-                        // 🛡️ Lógica de Permisos de Edición
                         $puedeEditar = true;
                         if ($rol_actual !== 'SUPER_ADMIN' && $usu->role === 'SUPER_ADMIN') {
                             $puedeEditar = false;

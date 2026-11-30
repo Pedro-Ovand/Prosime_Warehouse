@@ -160,7 +160,6 @@ function determinarAlertaStock($current, $min) {
                                 <td data-label="Acciones" style="text-align: center;">
                                     <div class="action-btns" style="justify-content: center;">
                                         
-                                        <!-- 🌟 CORRECCIÓN AQUÍ: Usamos data-item y pasamos 'this' a la función -->
                                         <button type="button" class="btn-icon btn-edit" title="Editar Material" 
                                                 data-item="<?= htmlspecialchars(json_encode($item, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>"
                                                 onclick="editarMaterial(this)">
@@ -197,7 +196,6 @@ function determinarAlertaStock($current, $min) {
 
 <?php include 'components/inventario/modales.php'; ?>
 
-<!-- 🌟 MOTOR DE FILTRADO DIRECTO INCORPORADO -->
 <script>
 function filtrarInventario(categoria, btn, event) {
     if (event) {
@@ -231,7 +229,6 @@ function filtrarInventario(categoria, btn, event) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Buscador
     const inputBuscador = document.getElementById('buscadorInventario');
     if (inputBuscador) {
         inputBuscador.addEventListener('input', function() {

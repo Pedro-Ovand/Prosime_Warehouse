@@ -77,18 +77,15 @@ try {
 
         if ($accion_form === 'NUEVO') {
             $hashed_password = password_hash($password, PASSWORD_BCRYPT);
-            // 6 signos de interrogación para las 6 columnas variables, más el "1" duro de is_active
             $stmt = $conn->prepare("INSERT INTO users (first_name, paternal_last_name, maternal_last_name, email, password, role, is_active) VALUES (?, ?, ?, ?, ?, ?, 1)");
             $stmt->execute([$first_name, $paternal_last_name, $maternal_last_name, $username, $hashed_password, $role]);
             $_SESSION['mensaje_exito'] = "Usuario de sistema creado con éxito.";
         } else {
             if (!empty($password)) {
                 $hashed_password = password_hash($password, PASSWORD_BCRYPT);
-                //  Agregar los nombres al UPDATE
                 $stmt = $conn->prepare("UPDATE users SET first_name = ?, paternal_last_name = ?, maternal_last_name = ?, email = ?, password = ?, role = ?, is_active = ? WHERE id = ?");
                 $stmt->execute([$first_name, $paternal_last_name, $maternal_last_name, $username, $hashed_password, $role, $status, $registro_id]);
             } else {
-                // Agregar los nombres al UPDATE cuando no cambian contraseña
                 $stmt = $conn->prepare("UPDATE users SET first_name = ?, paternal_last_name = ?, maternal_last_name = ?, email = ?, role = ?, is_active = ? WHERE id = ?");
                 $stmt->execute([$first_name, $paternal_last_name, $maternal_last_name, $username, $role, $status, $registro_id]);
             }

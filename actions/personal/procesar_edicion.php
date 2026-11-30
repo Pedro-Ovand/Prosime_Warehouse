@@ -17,12 +17,10 @@ try {
     $db = new Database();
     $conn = $db->getConnection();
     
-    // Cazador de roles (A prueba de fallos)
     $rol_guardado = $_SESSION['role'] ?? $_SESSION['rol'] ?? $_SESSION['user_role'] ?? '';
     $rol_sesion = strtoupper(trim($rol_guardado));
     
     if ($tipo_alta === 'EMPLEADO') {
-        // --- 1. ACTUALIZAR EMPLEADO ---
         $nombre  = htmlspecialchars(trim($_POST['first_name']));
         $paterno = htmlspecialchars(trim($_POST['paternal_last_name']));
         $materno = htmlspecialchars(trim($_POST['maternal_last_name']));
@@ -42,12 +40,10 @@ try {
 
     } else if ($tipo_alta === 'USUARIO') {
         
-        // --- BLINDAJE DE SEGURIDAD ---
         if ($rol_sesion !== 'ADMIN') {
             throw new Exception("Acceso denegado: Se requieren privilegios de Administrador.");
         }
 
-        // --- 2. ACTUALIZAR USUARIO ---
         $email = htmlspecialchars(trim($_POST['username'])); 
         $rol = filter_input(INPUT_POST, 'role', FILTER_SANITIZE_STRING);
         $password_plano = trim($_POST['password']); 
@@ -58,7 +54,6 @@ try {
             throw new Exception("El correo/usuario no puede estar vacío.");
         }
 
-        // Si escribió algo en el campo de contraseña, la actualizamos
         if (!empty($password_plano)) {
             if (strlen($password_plano) < 6) {
                 throw new Exception("La nueva contraseña debe tener al menos 6 caracteres.");
@@ -68,7 +63,6 @@ try {
             $stmt = $conn->prepare($query);
             $stmt->execute([$email, $rol, $is_active, $pass_hash, $id]);
         } else {
-            // Si dejó la contraseña en blanco, actualizamos todo menos la contraseña
             $query = "UPDATE users SET email = ?, role = ?, is_active = ? WHERE id = ?";
             $stmt = $conn->prepare($query);
             $stmt->execute([$email, $rol, $is_active, $id]);

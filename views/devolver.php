@@ -17,7 +17,7 @@ try {
             i.id AS item_id, 
             i.sku, 
             i.description,
-            i.unit_of_measure, -- Traemos la unidad de medida desde el catálogo maestro
+            i.unit_of_measure,
             e.id AS employee_id, 
             e.first_name, 
             e.paternal_last_name,
@@ -168,7 +168,6 @@ function getDateBadge($expected_date) {
                             </td>
                             <td data-label="Estatus"><?= $status_badge ?></td>
                             
-                            <!-- DISEÑO AVANZADO DE CELDA DE ACCIÓN -->
                             <td data-label="Acción" style="text-align: right;" class="celda-accion">
                                 <form action="../actions/despachos/procesar_devolucion.php" method="POST" style="display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem;" class="no-modal-trigger">
                                     

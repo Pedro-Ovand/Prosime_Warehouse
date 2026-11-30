@@ -36,7 +36,6 @@ $rol_color = ($rol_raw === 'ADMIN') ? 'var(--color-danger, #ef4444)' : 'var(--te
 
 <header class="top-navbar">
     <div class="nav-left">
-        <!-- Botón hamburguesa: solo visible en < 1024px mediante CSS -->
         <button id="menu-toggle" class="hamburger-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-nav-panel">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>
@@ -189,7 +188,6 @@ $rol_color = ($rol_raw === 'ADMIN') ? 'var(--color-danger, #ef4444)' : 'var(--te
 
     <div class="mobile-nav-divider"></div>
 
-    <!-- Info del usuario en el panel mobile -->
     <div style="padding: 0.5rem 1rem; display: flex; align-items: center; gap: 0.75rem;">
         <div style="width: 36px; height: 36px; border-radius: 50%; background: rgba(46,49,146,0.1); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--color-prosime-blue, #2e3192); font-size: 0.9rem; flex-shrink: 0;">
             <?= mb_strtoupper(mb_substr($nombre_usuario, 0, 1, 'UTF-8'), 'UTF-8') ?>
@@ -251,7 +249,6 @@ $rol_color = ($rol_raw === 'ADMIN') ? 'var(--color-danger, #ef4444)' : 'var(--te
     const iconMoon = document.getElementById('icon-moon');
     const iconSun = document.getElementById('icon-sun');
 
-    // Revisar estado inicial
     if (localStorage.getItem('theme') === 'dark') {
         body.classList.add('dark-theme');
         iconMoon.style.display = 'none';
@@ -281,7 +278,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const activeItem = document.querySelector('.nav-item.active');
     const allItems = document.querySelectorAll('.nav-item');
 
-    // Función para calcular y mover la pastilla
     function updateGlider(element) {
         if (!element || !navLinksContainer) return;
         
@@ -293,22 +289,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (activeItem) {
-        // 1. Posicionamos la pastilla inmediatamente (mientras es invisible)
+        
         updateGlider(activeItem);
         
-        // 2. Damos 50ms para que la fuente cargue bien, recalculamos, y ENCENDEMOS la visibilidad
         setTimeout(() => {
             updateGlider(activeItem); 
-            navLinksContainer.classList.add('is-ready'); // Activa la opacidad y las animaciones
+            navLinksContainer.classList.add('is-ready'); 
         }, 50);
     }
-
-    // 3. Cuando el mouse pasa por otros botones, la pastilla lo sigue
     allItems.forEach(item => {
         item.addEventListener('mouseenter', (e) => updateGlider(e.target));
     });
-
-    // 4. Cuando el mouse sale de todo el menú, la pastilla regresa a su dueño original
     navLinksContainer.addEventListener('mouseleave', () => {
         updateGlider(activeItem);
     });

@@ -12,7 +12,6 @@ try {
     $db = new Database();
     $conn = $db->getConnection();
 
-    // Recibir y limpiar datos
     $project_name = htmlspecialchars(trim($_POST['project_name']));
     $client_or_location = htmlspecialchars(trim($_POST['client_or_location'] ?? ''));
 
@@ -20,7 +19,6 @@ try {
         throw new Exception("El nombre del proyecto es obligatorio.");
     }
 
-    // Insertar en la base de datos
     $stmt = $conn->prepare("INSERT INTO projects (project_name, client_or_location, status) VALUES (?, ?, 'ACTIVO')");
     $stmt->execute([$project_name, $client_or_location]);
 

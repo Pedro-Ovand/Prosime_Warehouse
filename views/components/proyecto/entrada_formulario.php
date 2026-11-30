@@ -30,7 +30,6 @@
             <input type="hidden" name="project_id" value="<?= htmlspecialchars($project_id) ?>">
             <input type="hidden" name="modo_formulario" id="modo_formulario_proj" value="EXISTENTE">
 
-            <!-- SECCIÓN: BUSCADOR DE MATERIAL EXISTENTE EN PROYECTO -->
             <div id="seccion_proj_buscador">
                 <div class="form-group mb-4">
                     <label class="font-medium" style="display: block; margin-bottom: 0.5rem;">Buscar Material del Contenedor:</label>
@@ -55,10 +54,8 @@
                 </div>
             </div>
 
-            <!-- SECCIÓN: ALTA DE NUEVO ARTÍCULO -->
             <div id="seccion_proj_nuevo" style="display: none;">
                 
-                <!-- Bloque 1: Identificación Básica -->
                 <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;" class="mb-4">
                     <div>
                         <label for="nuevo_sku" class="font-medium" style="display: block; margin-bottom: 0.5rem;">Código / SKU:</label>

@@ -2,7 +2,6 @@
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 require_once '../../config/database.php';
 
-// Validar que solo entre por POST e id válido
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header("Location: ../../views/proyectos.php");
     exit();

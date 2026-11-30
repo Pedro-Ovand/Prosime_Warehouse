@@ -5,7 +5,6 @@ document.addEventListener('DOMContentLoaded', function() {
         '../actions/personal/search_employee.php', renderEmployeeItem
     );
 
-    // Apuntamos directamente a buscar en todo el catálogo
     setupSearchableDropdown(
         'dropdown_material', 'header_material', 'selected_material', 'menu_material', 'buscar_material', 'lista_materiales', 'item_id', 
         '../actions/inventario/search_item_all.php', renderMaterialItem
@@ -126,7 +125,6 @@ function renderMaterialItem(item, plainText = false) {
             </div>`;
 }
 
-// --- 3. VALIDACIÓN ESTRICTA AL GUARDAR ---
 document.getElementById('formVentanilla').addEventListener('submit', async function(event) {
     event.preventDefault(); 
 
@@ -150,8 +148,6 @@ document.getElementById('formVentanilla').addEventListener('submit', async funct
         hasError = true;
     }
 
-    
-
     if (!hasError && inputCantidad.hasAttribute('data-max-stock')) {
         const cantidadPedida = parseFloat(inputCantidad.value);
         const stockDisponible = parseFloat(inputCantidad.getAttribute('data-max-stock'));
@@ -164,7 +160,6 @@ document.getElementById('formVentanilla').addEventListener('submit', async funct
 
     if (hasError) return;
 
-    // --COMUNICACIÓN CON EL SERVIDOR VÍA AJAX ---
     const form = this;
     const submitBtn = form.querySelector('button[type="submit"]');
     const originalBtnHtml = submitBtn.innerHTML;

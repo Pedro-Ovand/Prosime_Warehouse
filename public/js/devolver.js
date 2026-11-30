@@ -10,7 +10,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            // 3. Extraemos los datos limpios de los atributos data-*
             const sku = this.getAttribute('data-sku');
             const desc = this.getAttribute('data-desc');
             const emp = this.getAttribute('data-emp');
@@ -34,11 +33,10 @@ function abrirModalInfo(sku, description, employee, quantity, dateOut, dateIn, p
     const modal = document.getElementById('modal_info_prestamo');
     if (!modal) return;
 
-    // Inyectamos los datos en el DOM
     document.getElementById('info_modal_sku_subtitle').textContent = sku;
     document.getElementById('info_modal_description').textContent = description;
     document.getElementById('info_modal_employee').textContent = employee;
-    document.getElementById('info_modal_quantity').textContent = quantity; // Muestra "X PZA" de forma vistosa
+    document.getElementById('info_modal_quantity').textContent = quantity;
     document.getElementById('info_modal_date_out').textContent = dateOut;
     document.getElementById('info_modal_date_in').textContent = dateIn;
     document.getElementById('info_modal_project').textContent = project;
@@ -53,13 +51,11 @@ function abrirModalInfo(sku, description, employee, quantity, dateOut, dateIn, p
         notesEl.textContent = notes;
     }
 
-    // Inyectamos el badge de estatus directamente como HTML (Decodificado)
     const badgeContainer = document.getElementById('info_modal_badge_status');
     const txt = document.createElement("textarea");
     txt.innerHTML = statusBadgeHtml;
     badgeContainer.innerHTML = txt.value;
 
-    // Mostramos el modal
     modal.style.display = 'flex';
 }
 

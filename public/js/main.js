@@ -43,7 +43,6 @@
             if (e.key === 'Escape') { closeMenu(); menuToggle.focus(); }
         });
 
-        // Cerrar si el usuario redimensiona a desktop con el panel abierto
         window.matchMedia('(min-width: 1024px)').addEventListener('change', function (e) {
             if (e.matches) closeMenu();
         });

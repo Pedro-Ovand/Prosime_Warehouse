@@ -10,8 +10,6 @@ if ($rol_actual === 'VISUALIZADOR') {
     exit();
 }
 
-
-// CORRECCIÓN DE DIRECTORIOS: Como estamos en views/personal.php, solo subimos un nivel (../)
 require_once '../includes/header.php'; 
 require_once '../config/database.php'; 
 
@@ -22,7 +20,6 @@ $error_db = null;
 
 $rol_actual = strtoupper(trim($_SESSION['role'] ?? 'ALMACENISTA'));
 
-// Solo ADMIN y SUPER_ADMIN pueden entrar a esta pantalla
 if ($rol_actual !== 'ADMIN' && $rol_actual !== 'SUPER_ADMIN') {
     $_SESSION['mensaje_error'] = "No tienes permisos de Administrador para acceder a la Gestión de Personal.";
     header("Location: dashboard.php");

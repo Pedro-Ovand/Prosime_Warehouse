@@ -37,7 +37,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         if ($user && password_verify($password, $user->password)) {
             
-            // Verificar estatus de cuenta operativa
             if ((int)$user->is_active === 0) {
                 $_SESSION['login_error'] = "Esta cuenta ha sido desactivada. Contacte al administrador.";
                 header("Location: ../../index.php");

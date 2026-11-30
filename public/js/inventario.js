@@ -82,21 +82,13 @@ function inicializarBuscador() {
     });
 }
 
-/**
- * ==========================================
- * LÓGICA DEL MODAL DE EDICIÓN (LECTURA SEGURA DE ATRIBUTOS HTML)
- * ==========================================
- */
 function editarMaterial(btnElement) {
     try {
         let item;
         
-        // 🌟 LECTURA BLINDADA: Extraemos los datos desde el atributo data-item del botón
         if (typeof btnElement === 'string') {
-            // Retrocompatibilidad por si un botón viejo se quedó en caché
             item = JSON.parse(btnElement);
         } else if (btnElement && btnElement.getAttribute) {
-            // Lectura segura
             const rawData = btnElement.getAttribute('data-item');
             item = JSON.parse(rawData);
         } else {
@@ -105,7 +97,6 @@ function editarMaterial(btnElement) {
 
         const modal = document.getElementById('modal_editar_material');
 
-        // Inyectar datos básicos
         document.getElementById('edit_item_id').value = item.id;
         document.getElementById('edit_sku').value = item.sku;
         document.getElementById('edit_modal_sku_subtitle').textContent = item.sku;
@@ -113,7 +104,6 @@ function editarMaterial(btnElement) {
         document.getElementById('edit_type').value = (item.type || 'INVENTARIO GENERAL').toUpperCase();
         document.getElementById('edit_location').value = item.location || '';
         
-        // Inyectar Ficha Técnica de Maquinaria
         document.getElementById('edit_brand').value = item.brand || '';
         document.getElementById('edit_model').value = item.model || '';
         document.getElementById('edit_serial').value = item.serial_number || '';
@@ -121,7 +111,6 @@ function editarMaterial(btnElement) {
         document.getElementById('edit_po').value = item.purchase_order || '';
         document.getElementById('edit_supplier').value = item.supplier || '';
 
-        // Inyectar Stock y Finanzas
         document.getElementById('edit_unit').value = item.unit_of_measure || 'PZA';
         document.getElementById('edit_unit_price').value = parseFloat(item.unit_price || 0).toFixed(2);
         document.getElementById('edit_current_stock').value = item.current_stock;
@@ -143,9 +132,6 @@ function cerrarModalEditar() {
     }
 }
 
-/**
- * LÓGICA DEL MODAL DE ELIMINACIÓN
- */
 function solicitarConfirmacionEliminar(id, sku) {
     try {
         const modal = document.getElementById('modal_confirmar_eliminar');
